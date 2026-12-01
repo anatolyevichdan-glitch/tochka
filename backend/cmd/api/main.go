@@ -9,10 +9,18 @@ import (
 	"os/signal"
 	"syscall"
 	"time"
+
+	"github.com/anatolyevichdan-glitch/tochka/backend/internal/appeals"
+	"github.com/anatolyevichdan-glitch/tochka/backend/internal/database"
+	"github.com/anatolyevichdan-glitch/tochka/backend/internal/httpapi"
+	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-func routes() http.Handler {
+func routes(pool *pgxpool.Pool) http.Handler {
 	mux := http.NewServeMux()
+	appealRoutes := httpapi.New(appeals.Store{Pool: pool})
+	mux.Handle("/api/appeals", appealRoutes)
+	mux.Handle("/api/appeals/", appealRoutes)
 	mux.HandleFunc("GET /api/livez", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		w.Header().Set("Cache-Control", "no-store")
@@ -22,19 +30,30 @@ func routes() http.Handler {
 }
 
 func main() {
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	pool, err := database.Open(ctx, os.Getenv("OTK_DATABASE_URL"))
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer pool.Close()
+	startup, cancel := context.WithTimeout(ctx, 5*time.Second)
+	_, err = pool.Exec(startup, "SELECT id FROM appeals LIMIT 0")
+	cancel()
+	if err != nil {
+		log.Fatal("Apply database migrations before starting API")
+	}
 	address := os.Getenv("OTK_HTTP_ADDR")
 	if address == "" {
 		address = "127.0.0.1:8080"
 	}
 	server := &http.Server{
-		Addr: address, Handler: routes(),
+		Addr: address, Handler: routes(pool),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       15 * time.Second,
 		WriteTimeout:      15 * time.Second,
 		IdleTimeout:       60 * time.Second,
 	}
-	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
-	defer stop()
 	stopped := make(chan struct{})
 	go func() {
 		defer close(stopped)

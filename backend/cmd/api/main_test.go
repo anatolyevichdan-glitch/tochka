@@ -8,7 +8,7 @@ import (
 func TestLiveness(t *testing.T) {
 	for _, method := range []string{"GET", "POST"} {
 		reply := httptest.NewRecorder()
-		routes().ServeHTTP(reply, httptest.NewRequest(method, "/api/livez", nil))
+		routes(nil).ServeHTTP(reply, httptest.NewRequest(method, "/api/livez", nil))
 		if method == "GET" && reply.Header().Get("Cache-Control") != "no-store" {
 			t.Fatal("liveness response must not be cached")
 		}
