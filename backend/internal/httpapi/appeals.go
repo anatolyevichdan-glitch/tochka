@@ -11,6 +11,7 @@ import (
 
 func New(store appeals.Store) http.Handler {
 	mux := http.NewServeMux()
+	registerMessages(mux, store)
 	mux.HandleFunc("POST /api/appeals", func(w http.ResponseWriter, r *http.Request) {
 		var input appeals.Input
 		if !readJSON(w, r, &input) {
