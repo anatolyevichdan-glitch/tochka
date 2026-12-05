@@ -63,6 +63,7 @@ export function CheckAppealPage() {
         </aside>}
       </>}
       <DemoNotice>Проверка работает с учебными обращениями этого браузера.</DemoNotice>
+      <Link className="text-link" to="/appeal/chat">Переписка по серверному номеру обращения</Link>
     </div>
   </section>
 }
