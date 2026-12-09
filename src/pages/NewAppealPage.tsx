@@ -89,6 +89,7 @@ export function NewAppealPage() {
     <PageHeading eyebrow="Анонимное обращение" title="Расскажите, что происходит">{say('Можно писать своими словами. Имя и контакты не нужны.', 'Можно писать своими словами. Твоё имя и контакты не нужны.')}</PageHeading>
     <div className="stack">
       <DemoNotice>Используйте только вымышленные сведения и тестовые файлы. Обращение сохраняется в браузере и не передаётся специалисту.</DemoNotice>
+      <Link className="text-link" to="/appeal/server/new">Создать обращение на сервере</Link>
       <ol className="steps" aria-label="Шаги формы">
         {steps.map((label, index) => <li key={label} aria-current={step === index ? 'step' : undefined} data-complete={step > index}>
           <span aria-hidden="true">{step > index ? <Check size={14}/> : index + 1}</span>{label}
