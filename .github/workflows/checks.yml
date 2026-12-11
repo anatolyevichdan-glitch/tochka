@@ -1,0 +1,45 @@
+name: Проверки проекта
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: node --test tests/*.test.mjs
+      - run: npm run build
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: otklik_test
+          POSTGRES_PASSWORD: disposable-test-only
+          POSTGRES_DB: otklik_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U otklik_test"
+          --health-interval=5s --health-timeout=3s --health-retries=15
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      OTK_TEST_DATABASE_URL: postgres://otklik_test:disposable-test-only@localhost:5432/otklik_test?sslmode=disable
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.sum
+      - run: go test -race -count=1 ./...
+      - run: go vet ./...
