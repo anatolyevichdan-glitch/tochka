@@ -15,6 +15,8 @@ const routes = [
   ['/appeal/server/check', 'ServerCheckAppealPage'],
   ['/appeal/:id/chat', 'AppealChatPage'],
   ['/staff/login', 'StaffLoginPage'],
+  ['/staff/server', 'ServerStaffPage'],
+  ['/escalation','EscalationPage'],
   ['/operator', 'OperatorPage'],
   ['/expert', 'ExpertPage'],
   ['/admin', 'AdminPage'],

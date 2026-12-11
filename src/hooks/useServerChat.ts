@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ChatApiError, readMessages, sendMessage, type ChatMessage } from '../api/messages'
 import { chatError, isCancelled, mergeMessages } from '../api/chat-state'
+import { subscribeChat } from '../api/live-chat'
 
 export function useServerChat(number: string) {
   const [messages, setMessages] = useState<ChatMessage[]>([])
@@ -42,8 +43,9 @@ export function useServerChat(number: string) {
     const controller = new AbortController()
     lifetime.current = controller
     void refresh()
+    const unsubscribe=subscribeChat('/api/appeals/ws',number,page=>setMessages(current=>mergeMessages(current,page.messages)))
     const timer = window.setInterval(() => { void refresh() }, 5000)
-    return () => { controller.abort(); window.clearInterval(timer) }
+    return () => { unsubscribe(); controller.abort(); window.clearInterval(timer) }
   }, [refresh])
 
   async function send(text: string): Promise<boolean> {

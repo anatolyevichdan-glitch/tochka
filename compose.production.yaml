@@ -1,0 +1,32 @@
+services:
+  db:
+    restart: unless-stopped
+    mem_limit: 512m
+  migrate:
+    image: otklik-api:${OTK_RELEASE:?Set OTK_RELEASE}
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m
+  api:
+    image: otklik-api:${OTK_RELEASE:?Set OTK_RELEASE}
+    mem_limit: 192m
+    read_only: true
+    tmpfs:
+      - /tmp:size=128m
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, 'http://127.0.0.1:8080/api/livez']
+      interval: 10s
+      timeout: 3s
+      retries: 12
+  web:
+    image: otklik-web:${OTK_RELEASE:?Set OTK_RELEASE}
+    mem_limit: 128m
+    entrypoint: [nginx, -g, 'daemon off;']
+    read_only: true
+    tmpfs:
+      - /var/cache/nginx:size=32m
+      - /var/run:size=1m
+      - /tmp:size=16m
+    depends_on:
+      api:
+        condition: service_healthy

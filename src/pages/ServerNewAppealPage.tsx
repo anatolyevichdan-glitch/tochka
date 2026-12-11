@@ -1,12 +1,16 @@
 import { useRef, useState } from 'react'
+import { handoffTracking } from '../api/tracking'
 import { Link } from 'react-router-dom'
 import { createAppeal, serverCategories, type CreatedAppeal, type ServerCategory } from '../api/appeals'
-import { PageHeading } from '../components/Common'
+import { PageHeading, useTone } from '../components/Common'
+import { ServerAttachments } from '../components/ServerAttachments'
 import '../components/forms.css'
 
 export function ServerNewAppealPage() {
+  const say=useTone()
   const [category, setCategory] = useState<ServerCategory>('anxiety')
   const [description, setDescription] = useState('')
+  const [previous,setPrevious]=useState('')
   const [consent, setConsent] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -23,7 +27,7 @@ export function ServerNewAppealPage() {
     pending.current = true
     setBusy(true)
     setError('')
-    try { setCreated(await createAppeal(category, description)) }
+    try { setCreated(await createAppeal(category, description,undefined,previous)) }
     catch { setError('Не удалось подтвердить создание обращения. Оно могло сохраниться на сервере. Автоматическая повторная отправка не выполняется.') }
     finally { pending.current = false; setBusy(false) }
   }
@@ -36,7 +40,7 @@ export function ServerNewAppealPage() {
 
   return <section className="wrap page narrow stack">
     <PageHeading title={created ? 'Обращение сохранено' : 'Создать серверное обращение'}>
-      Используйте вымышленную ситуацию. Подключение специалистов ещё разрабатывается.
+      {say('Используйте вымышленную ситуацию. Учебный проект не предоставляет реальные консультации.','Используй вымышленную ситуацию. Учебный проект не предоставляет реальные консультации.')}
     </PageHeading>
     {created ? <div className="panel stack">
       <h2 className="text-xl">Сохраните номер обращения</h2>
@@ -45,15 +49,18 @@ export function ServerNewAppealPage() {
       <button className="button secondary" type="button" onClick={() => { void copy() }}>Скопировать номер</button>
       <p role="status">{copied}</p>
       <Link className="button" to="/appeal/server/check">Проверить статус</Link>
-      <Link className="text-link" to="/appeal/chat">Открыть переписку</Link>
+      <Link className="text-link" to="/appeal/chat" onClick={()=>handoffTracking(created.trackingNumber)}>Открыть переписку</Link>
+      <ServerAttachments number={created.trackingNumber}/>
     </div> : <form className="panel stack" onSubmit={event => { event.preventDefault(); void submit() }}>
       <fieldset disabled={busy} className="stack">
         <label className="field">Тема<select className="input" value={category} onChange={event => setCategory(event.target.value as ServerCategory)}>
           {Object.entries(serverCategories).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
         </select></label>
-        {category === 'safety' && <p role="status">При непосредственной угрозе жизни звоните 112. Этот учебный сервис не оказывает экстренную помощь.</p>}
+        {(category === 'safety'||/суицид|убить себя|покончить с собой|меня убьют|избивают|угроза жизни/iu.test(description)) && <p role="status">При непосредственной угрозе жизни звоните 112. Этот учебный сервис не оказывает экстренную помощь.</p>}
         <label className="field">Описание<textarea className="input" rows={6} maxLength={2500} value={description} onChange={event => setDescription(event.target.value)}/></label>
-        <p className="subtle">От 10 до 2500 символов. Вложения пока недоступны.</p>
+        <p className="subtle">От 10 до 2500 символов. Вложения и голосовую запись можно добавить после получения номера.</p>
+        <label className="field">Номер прошлого обращения (необязательно)<input className="input" type="password" autoComplete="off" maxLength={68} value={previous} onChange={e=>setPrevious(e.target.value)}/></label>
+        <p className="subtle">По номеру можно попросить назначить прежнего специалиста. Окончательное назначение выполняет оператор.</p>
         <label className="checkbox"><input type="checkbox" checked={consent} onChange={event => setConsent(event.target.checked)}/>Я использую только вымышленные сведения</label>
         {error && <p role="alert" className="error">{error}</p>}
         <button className="button" type="submit">{busy ? 'Отправляем…' : 'Создать обращение'}</button>

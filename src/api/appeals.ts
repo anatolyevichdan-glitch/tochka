@@ -27,8 +27,8 @@ export async function appealRequest<T>(path: string, body: unknown, signal?: Abo
   return response.json() as Promise<T>
 }
 
-export function createAppeal(category: ServerCategory, description: string, signal?: AbortSignal) {
-  return appealRequest<CreatedAppeal>('', { category, description: description.trim() }, signal)
+export function createAppeal(category: ServerCategory, description: string, signal?: AbortSignal, previousTracking?:string) {
+  return appealRequest<CreatedAppeal>('', { category, description: description.trim(), ...(previousTracking?{previousTracking:previousTracking.trim().toUpperCase()}: {}) }, signal)
 }
 
 export function checkAppeal(trackingNumber: string, signal?: AbortSignal) {

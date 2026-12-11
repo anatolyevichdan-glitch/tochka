@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { normalizeTracking, handoffTracking } from '../api/tracking'
 import { Link } from 'react-router-dom'
 import { checkAppeal, serverCategories, type ServerAppeal } from '../api/appeals'
 import { PageHeading } from '../components/Common'
@@ -17,8 +18,8 @@ export function ServerCheckAppealPage() {
   async function check() {
     request.current?.abort()
     setAppeal(null)
-    const value = number.trim().toUpperCase()
-    if (!/^OTK-[A-F0-9]{64}$/.test(value)) { setError('Введите полный серверный номер обращения.'); return }
+    const value = normalizeTracking(number)
+    if (!value) { setError('Введите полный серверный номер обращения.'); return }
     const controller = new AbortController()
     request.current = controller
     setBusy(true)
@@ -44,7 +45,7 @@ export function ServerCheckAppealPage() {
       <p role="status">{statuses[appeal.status]}</p>
       <p>Создано {new Date(appeal.createdAt).toLocaleString('ru-RU')}</p>
       <p className="whitespace-pre-wrap break-words">{appeal.description}</p>
-      <Link className="button" to="/appeal/chat">Открыть переписку</Link>
+      <Link className="button" to="/appeal/chat" onClick={()=>handoffTracking(number)}>Открыть переписку</Link>
     </article>}
     <Link className="text-link" to="/appeal/server/new">Создать серверное обращение</Link>
     <Link className="text-link" to="/appeal/check">Учебные обращения этого браузера</Link>

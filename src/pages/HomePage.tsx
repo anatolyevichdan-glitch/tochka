@@ -35,10 +35,10 @@ export function HomePage() {
         <h1>Не обязательно справляться со всем <em>в одиночку</em></h1>
         <p className="lede">Здесь можно рассказать о том, что происходит, и получить поддержку. Без имени, регистрации и лишних вопросов.</p>
         <div className="actions">
-          <Link className="button" to="/appeal/new">Мне нужна помощь <ArrowUpRight size={18} /></Link>
+          <Link className="button" to="/appeal/server/new">Мне нужна помощь <ArrowUpRight size={18} /></Link>
           <Link className="button secondary" to="/how-it-works">Как это работает <ArrowDown size={16} /></Link>
         </div>
-        <p className="hero-demo">Учебная версия. Обращения остаются в браузере.</p>
+        <p className="hero-demo">Учебная версия. Сохраните номер для доступа к обращению.</p>
       </div>
       <figure className="hero-photo">
         <img src="/images/daria-trofimova.webp" width="1200" height="1800" fetchPriority="high" alt="Женщина сидит рядом с собакой на лугу в лучах заходящего солнца" />

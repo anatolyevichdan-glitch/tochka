@@ -1,17 +1,23 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { normalizeTracking, takeTracking } from '../api/tracking'
 import { Link } from 'react-router-dom'
-import { PageHeading } from '../components/Common'
+import { PageHeading, useTone } from '../components/Common'
 import { ServerChat } from '../components/ServerChat'
+import { ServerAttachments } from '../components/ServerAttachments'
+import { ServerEscalationContact } from '../components/ServerEscalationContact'
 import '../components/forms.css'
 
 export function ServerChatPage() {
+  const say=useTone()
   const [input, setInput] = useState('')
   const [number, setNumber] = useState('')
   const [error, setError] = useState('')
 
+  useEffect(()=>{const value=takeTracking();if(value)setNumber(value)},[])
+
   function open() {
-    const value = input.trim().toUpperCase()
-    if (!/^OTK-[A-F0-9]{64}$/.test(value)) {
+    const value = normalizeTracking(input)
+    if (!value) {
       setError('Введите полный серверный номер: OTK- и 64 символа после тире.')
       return
     }
@@ -21,11 +27,13 @@ export function ServerChatPage() {
   }
 
   return <section className="wrap page max-w-[54rem] stack">
-    <PageHeading title="Переписка по номеру обращения">Введите номер обращения, созданного на сервере.</PageHeading>
-    <p className="subtle">Переписка сохраняется на сервере. Учебные ответы здесь не создаются. Подключение специалистов ещё разрабатывается.</p>
+    <PageHeading title="Переписка по номеру обращения">{say('Введите номер обращения, созданного на сервере.','Введи номер обращения, созданного на сервере.')}</PageHeading>
+    <p className="subtle">Переписка сохраняется на сервере. Автоматические учебные ответы здесь не создаются; ответ отправляет сотрудник из серверного кабинета. Используйте только вымышленные ситуации.</p>
     {number ? <>
       <button className="button secondary self-start" type="button" onClick={() => setNumber('')}>Выйти из переписки</button>
       <ServerChat key={number} number={number}/>
+      <ServerAttachments key={'files-'+number} number={number}/>
+      <ServerEscalationContact number={number}/>
     </> : <form className="panel stack" onSubmit={event => { event.preventDefault(); open() }}>
       <label className="field" htmlFor="server-number">Номер обращения</label>
       <input id="server-number" className="input font-mono" type="password" value={input} autoComplete="off"

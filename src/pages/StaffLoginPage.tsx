@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { ArrowRight, BriefcaseBusiness } from 'lucide-react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { DemoNotice, PageHeading } from '../components/Common'
 import { deskFor, selectEmployee } from '../components/Staff'
 import { useDemo } from '../data/demo'
@@ -17,6 +17,7 @@ export function StaffLoginPage() {
     <PageHeading title="Вход для сотрудников">Откройте учебный кабинет оператора, профильного специалиста, администратора или аналитика.</PageHeading>
     <div className="stack">
       <DemoNotice>Все сотрудники и обращения вымышлены. Для доступа к учебному кабинету достаточно выбрать роль.</DemoNotice>
+      <Link className="text-link" to="/staff/server">Войти в серверный кабинет по логину и паролю</Link>
       <form className="panel stack" onSubmit={event => {
         event.preventDefault()
         if (!employee) return
