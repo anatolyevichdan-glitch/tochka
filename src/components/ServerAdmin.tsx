@@ -10,6 +10,8 @@ export function ServerAdmin({employee}:{employee:StaffEmployee}){
   const [daily,setDaily]=useState<{day:string;count:number}[]>([])
   const [people,setPeople]=useState<ManagedEmployee[]>([])
   const [error,setError]=useState('')
+  const [employeeQuery,setEmployeeQuery]=useState('')
+  const [activeOnly,setActiveOnly]=useState(false)
   const [editing,setEditing]=useState<ManagedEmployee|null|undefined>()
   async function load(){
     try{setTotals(await staffRequest<Total[]>('/statistics'));setDaily(await staffRequest<{day:string;count:number}[]>('/statistics/daily'));if(employee.role==='admin')setPeople(await staffRequest<ManagedEmployee[]>('/employees'));setError('')}
@@ -36,7 +38,9 @@ export function ServerAdmin({employee}:{employee:StaffEmployee}){
     {employee.role==='admin'&&<>
       <h2 className="text-2xl">Сотрудники</h2><button className="button self-start" onClick={()=>setEditing(null)}>Добавить сотрудника</button>
       {editing!==undefined&&<ServerEmployeeEditor key={editing?.id??'new'} employee={editing} onCancel={()=>setEditing(undefined)} onSaved={()=>{setEditing(undefined);void load()}}/>}
-      {people.map(p=><article className="panel actions" key={p.id}><strong>{p.name}</strong><span>{serverRoles[p.role]} · {p.active?'Активен':'Отключён'}</span><button className="button secondary" onClick={()=>setEditing(p)}>Изменить</button></article>)}
+      <label className="field">Поиск сотрудника<input className="input" value={employeeQuery} onChange={e=>setEmployeeQuery(e.target.value)}/></label>
+      <label className="checkbox"><input type="checkbox" checked={activeOnly} onChange={e=>setActiveOnly(e.target.checked)}/>Только активные</label>
+      {people.filter(p=>(!activeOnly||p.active)&&(p.name+' '+p.username+' '+serverRoles[p.role]).toLowerCase().includes(employeeQuery.trim().toLowerCase())).map(p=><article className="panel actions" key={p.id}><strong>{p.name}</strong><span>{serverRoles[p.role]} · {p.active?'Активен':'Отключён'}</span><button className="button secondary" onClick={()=>setEditing(p)}>Изменить</button></article>)}
     </>}
   </div>
 }
