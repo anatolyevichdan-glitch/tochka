@@ -54,7 +54,7 @@ export function ServerQueue({ employee, onSelect }: { employee:StaffEmployee; on
     {error&&<p className="error" role="alert">{error}</p>}
     {!appeals.length&&<p>Доступных обращений нет.</p>}
     {employee.role==='operator'&&<ServerStaffRequests/>}
-    {appeals.filter(a=>(!participation||(participation==='owner'?a.expertId===employee.id:a.expertId!==employee.id))&&(!status||a.status===status)&&(!category||a.category===category)&&(!priority||a.priority===priority)&&(a.id+' '+serverCategories[a.category]+' '+serverStatuses[a.status]+' '+serverPriorities[a.priority]).toLowerCase().includes(query.toLowerCase())).map(a=><article className="panel stack" key={a.id}>
+    {appeals.filter(a=>(!participation||(participation==='owner'?a.expertId===employee.id:a.expertId!==employee.id))&&(!status||a.status===status)&&(!category||a.category===category)&&(!priority||a.priority===priority)&&(a.id+' '+serverCategories[a.category]+' '+serverStatuses[a.status]+' '+serverPriorities[a.priority]).toLowerCase().includes(query.toLowerCase())).map(a=><article className="panel stack" key={a.id+':'+a.expertId+':'+a.priority}>
       <h2 className="text-xl">{serverCategories[a.category]}</h2><code className="break-all">{a.id}</code>
       <p>Статус: {serverStatuses[a.status]} · Приоритет: {serverPriorities[a.priority]}</p>
       {employee.role==='operator'&&a.preferredExpertId&&<p>Предпочтительный специалист: {experts.find(e=>e.id===a.preferredExpertId)?.name??'Недоступен'}</p>}
