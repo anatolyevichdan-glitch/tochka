@@ -10,8 +10,9 @@ import (
 var ErrInvalid = errors.New("invalid appeal")
 
 type Input struct {
-	Category    string `json:"category"`
-	Description string `json:"description"`
+	Category         string `json:"category"`
+	Description      string `json:"description"`
+	PreviousTracking string `json:"previousTracking,omitempty"`
 }
 
 func (input *Input) Validate() error {

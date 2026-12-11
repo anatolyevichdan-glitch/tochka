@@ -3,6 +3,7 @@ package appeals
 import (
 	"context"
 	"errors"
+	"github.com/anatolyevichdan-glitch/tochka/backend/internal/classifier"
 
 	"github.com/anatolyevichdan-glitch/tochka/backend/internal/identity"
 	"github.com/jackc/pgx/v5"
@@ -33,13 +34,26 @@ func (store Store) Create(ctx context.Context, input Input) (Created, error) {
 		return Created{}, err
 	}
 	priority := "normal"
-	if input.Category == "safety" {
+	if input.Category == "safety" || classifier.Crisis(input.Description) {
 		priority = "urgent"
 	}
 	appeal := Appeal{ID: id, Category: input.Category, Description: input.Description, Status: "new", Priority: priority}
+	var preferred *string
+	if input.PreviousTracking != "" {
+		previous, err := identity.HashTrackingNumber(input.PreviousTracking)
+		if err != nil {
+			return Created{}, ErrInvalid
+		}
+		var employeeID string
+		err = store.Pool.QueryRow(ctx, `SELECT e.id FROM appeals a JOIN employees e ON e.id=a.expert_id WHERE a.tracking_hash=$1 AND e.active AND e.role IN ('psychologist','lawyer','conflictologist')`, previous[:]).Scan(&employeeID)
+		if err != nil {
+			return Created{}, ErrInvalid
+		}
+		preferred = &employeeID
+	}
 	err = store.Pool.QueryRow(ctx, `INSERT INTO appeals
-		(id, tracking_hash, category, description, priority) VALUES ($1, $2, $3, $4, $5)
-		RETURNING created_at`, id, hash[:], input.Category, input.Description, priority).Scan(&appeal.CreatedAt)
+		(id, tracking_hash, category, description, priority, suggested_category, crisis_hint, preferred_expert_id) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+		RETURNING created_at`, id, hash[:], input.Category, input.Description, priority, classifier.Category(input.Description), classifier.Crisis(input.Description), preferred).Scan(&appeal.CreatedAt)
 	if err != nil {
 		return Created{}, err
 	}

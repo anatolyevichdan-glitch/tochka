@@ -21,6 +21,8 @@ func routes(pool *pgxpool.Pool) http.Handler {
 	appealRoutes := httpapi.New(appeals.Store{Pool: pool})
 	mux.Handle("/api/appeals", appealRoutes)
 	mux.Handle("/api/appeals/", appealRoutes)
+	mux.Handle("/api/staff/", appealRoutes)
+	mux.Handle("/api/escalations/", appealRoutes)
 	mux.HandleFunc("GET /api/livez", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		w.Header().Set("Cache-Control", "no-store")
