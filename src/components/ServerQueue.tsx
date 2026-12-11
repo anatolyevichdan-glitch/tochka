@@ -42,6 +42,7 @@ export function ServerQueue({ employee, onSelect }: { employee:StaffEmployee; on
     catch(cause){setError(cause instanceof Error?cause.message:'Назначение не выполнено.')}
     finally{setBusy(false)}
   }
+  const visible=appeals.filter(a=>(!participation||(participation==='owner'?a.expertId===employee.id:a.expertId!==employee.id))&&(!status||a.status===status)&&(!category||a.category===category)&&(!priority||a.priority===priority)&&(a.id+' '+serverCategories[a.category]+' '+serverStatuses[a.status]+' '+serverPriorities[a.priority]).toLowerCase().includes(query.trim().toLowerCase()))
   return <div className="stack">
     <div className="actions"><button className="button secondary" onClick={()=>{void load()}}>Обновить очередь</button><span role="status">Загружено обращений: {appeals.length}</span>{more&&<button className="button secondary" onClick={()=>{void load(undefined,appeals.length)}}>Загрузить ещё</button>}</div>
     <label className="field">Поиск по категории, статусу или номеру карточки<input className="input" value={query} onChange={e=>setQuery(e.target.value)}/></label>
@@ -52,9 +53,12 @@ export function ServerQueue({ employee, onSelect }: { employee:StaffEmployee; on
     </div>
     {employee.role!=='operator'&&<label className="field">Участие<select className="input" value={participation} onChange={e=>setParticipation(e.target.value)}><option value="">Все доступные</option><option value="owner">Назначенные мне</option><option value="colleague">Участие коллегой</option></select></label>}
     {error&&<p className="error" role="alert">{error}</p>}
+    <p role="status">По текущим фильтрам: {visible.length}</p>
+    {!!appeals.length&&!visible.length&&<p>По этим фильтрам обращений нет.</p>}
+    <button className="button secondary self-start" onClick={()=>{setQuery('');setStatus('');setCategory('');setPriority('');setParticipation('')}}>Сбросить фильтры</button>
     {!appeals.length&&<p>Доступных обращений нет.</p>}
     {employee.role==='operator'&&<ServerStaffRequests/>}
-    {appeals.filter(a=>(!participation||(participation==='owner'?a.expertId===employee.id:a.expertId!==employee.id))&&(!status||a.status===status)&&(!category||a.category===category)&&(!priority||a.priority===priority)&&(a.id+' '+serverCategories[a.category]+' '+serverStatuses[a.status]+' '+serverPriorities[a.priority]).toLowerCase().includes(query.toLowerCase())).map(a=><article className="panel stack" key={a.id+':'+a.expertId+':'+a.priority}>
+    {visible.map(a=><article className="panel stack" key={a.id+':'+a.expertId+':'+a.priority}>
       <h2 className="text-xl">{serverCategories[a.category]}</h2><code className="break-all">{a.id}</code>
       <p>Статус: {serverStatuses[a.status]} · Приоритет: {serverPriorities[a.priority]}</p>
       {employee.role==='operator'&&a.preferredExpertId&&<p>Предпочтительный специалист: {experts.find(e=>e.id===a.preferredExpertId)?.name??'Недоступен'}</p>}
