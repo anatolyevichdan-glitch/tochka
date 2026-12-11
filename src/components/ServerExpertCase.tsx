@@ -39,7 +39,9 @@ export function ServerExpertCase({appeal,onClose,canManage}:{appeal:StaffAppeal;
     finally{posting.current=false;setBusy(false)}
   }
   async function change(next:'active'|'closed'){
-    if(busy)return;setBusy(true)
+    if(busy)return
+    if(next==='closed'&&!window.confirm('Завершить обращение? Отправка новых сообщений станет недоступна.'))return
+    setBusy(true)
     try{await staffRequest(path+'/status','PATCH',{status:next});setStatus(next);setError('')}
     catch(cause){setError(cause instanceof Error?cause.message:'Изменение не выполнено.')}
     finally{setBusy(false)}
