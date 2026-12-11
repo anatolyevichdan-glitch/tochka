@@ -7,7 +7,8 @@ export function subscribeChat(path:string,number:string,onPage:(page:MessagePage
   function connect(){
     if(stopped)return
     const protocol=window.location.protocol==='https:'?'wss:':'ws:'
-    socket=new WebSocket(protocol+'//'+window.location.host+path)
+    try{socket=new WebSocket(protocol+'//'+window.location.host+path)}
+    catch{timer=setTimeout(connect,5000);return}
     socket.onopen=()=>socket?.send(JSON.stringify({number,after:'0'}))
     socket.onmessage=event=>{
       if(stopped)return

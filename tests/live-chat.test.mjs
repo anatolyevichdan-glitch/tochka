@@ -7,6 +7,17 @@ const source=await readFile(new URL('../src/api/live-chat.ts',import.meta.url),'
 const code=ts.transpileModule(source,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}}).outputText
 const {subscribeChat}=await import(`data:text/javascript;base64,${Buffer.from(code).toString('base64')}`)
 
+test('blocked WebSocket initialization preserves REST fallback and can be cancelled',t=>{
+  const previousWindow=globalThis.window
+  const previousSocket=globalThis.WebSocket
+  globalThis.window={location:{protocol:'https:',host:'test.example'}}
+  globalThis.WebSocket=class{constructor(){throw new DOMException('Blocked','SecurityError')}}
+  t.after(()=>{globalThis.window=previousWindow;globalThis.WebSocket=previousSocket})
+  let stop
+  assert.doesNotThrow(()=>{stop=subscribeChat('/api/appeals/ws','synthetic',()=>{})})
+  assert.doesNotThrow(()=>stop())
+})
+
 test('WebSocket authenticates in a frame without a secret in the URL',t=>{
   const previousWindow=globalThis.window
   const previousSocket=globalThis.WebSocket
