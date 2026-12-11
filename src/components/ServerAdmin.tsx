@@ -19,10 +19,10 @@ export function ServerAdmin({employee}:{employee:StaffEmployee}){
   async function report(){
     try{
       const {default:writeXlsxFile}=await import('write-excel-file')
-      await writeXlsxFile([
+      await writeXlsxFile([[
         [{value:'Категория'},{value:'Статус'},{value:'Количество'}],
         ...totals.map(t=>[{value:serverCategories[t.category]},{value:serverStatuses[t.status]},{value:t.count,type:Number}]),
-      ],{fileName:'otklik-statistics.xlsx'})
+      ],[[{value:'Дата UTC'},{value:'Количество'}],...daily.map(d=>[{value:d.day},{value:d.count,type:Number}])]],{sheets:['Категории и статусы','Динамика за 30 дней'],fileName:'otklik-statistics.xlsx'})
     }catch{setError('Не удалось сохранить отчёт.')}
   }
   return <div className="stack">
