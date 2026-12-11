@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { staffRequest, type StaffEmployee } from '../api/staff'
 import { serverCategories, type ServerAppeal } from '../api/appeals'
 import { ServerStaffRequests } from './ServerStaffRequests'
@@ -18,12 +18,20 @@ export function ServerQueue({ employee, onSelect }: { employee:StaffEmployee; on
   const [priority,setPriority]=useState('')
   const [participation,setParticipation]=useState('')
   const [more,setMore]=useState(false)
+  const loadedCount=useRef(0)
+  const reading=useRef(false)
   const load=useCallback(async(signal?:AbortSignal,offset=0)=>{
+    if(reading.current||signal?.aborted)return;reading.current=true
     try{
-      const [queue,people]=await Promise.all([staffRequest<StaffAppeal[]>('/appeals?offset='+offset,'GET',undefined,signal),staffRequest<Expert[]>('/experts','GET',undefined,signal)])
+      const people=await staffRequest<Expert[]>('/experts','GET',undefined,signal)
+      let queue:StaffAppeal[]=[];let batch:StaffAppeal[]=[]
+      const target=offset?500:Math.max(500,loadedCount.current)
+      do{batch=await staffRequest<StaffAppeal[]>('/appeals?offset='+(offset+queue.length),'GET',undefined,signal);queue.push(...batch)}while(batch.length===500&&queue.length<target&&!signal?.aborted)
+      loadedCount.current=offset+queue.length
       if(signal?.aborted)return
-      setAppeals(current=>offset?[...new Map([...current,...queue].map(a=>[a.id,a])).values()]:queue);setMore(queue.length===500);setExperts(people);setError('')
+      setAppeals(current=>offset?[...new Map([...current,...queue].map(a=>[a.id,a])).values()]:queue);setMore(batch.length===500);setExperts(people);setError('')
     }catch{if(!signal?.aborted)setError('Очередь недоступна. Проверьте сессию и обновите список.')}
+    finally{reading.current=false}
   },[])
   useEffect(()=>{const c=new AbortController();void load(c.signal);const timer=window.setInterval(()=>{void load(c.signal)},15000);return()=>{window.clearInterval(timer);c.abort()}},[load])
   async function assign(event:React.FormEvent<HTMLFormElement>,id:string){
