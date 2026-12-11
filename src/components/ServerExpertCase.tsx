@@ -61,6 +61,6 @@ export function ServerExpertCase({appeal,onClose,canManage}:{appeal:StaffAppeal;
       <label className="field">Ответ<textarea className="input" rows={4} maxLength={2500} value={text} onChange={e=>setText(e.target.value)} disabled={busy}/></label>
       <button className="button" disabled={busy||!text.trim()}>Отправить</button>
     </form>}
-    {canManage&&status!=='closed'&&<ServerStaffRequests appealId={appeal.id}/>}
+    {canManage&&status!=='closed'&&<ServerStaffRequests appealId={appeal.id} currentExpertId={appeal.expertId}/>}
   </article>
 }

@@ -3,7 +3,7 @@ import { staffRequest, type StaffEmployee } from '../api/staff'
 import { serverRoles } from '../data/server-labels'
 
 type Request={id:string;appealId:string;targetId:string;kind:string}
-export function ServerStaffRequests({appealId}:{appealId?:string}){
+export function ServerStaffRequests({appealId,currentExpertId}:{appealId?:string;currentExpertId?:string}){
   const [requests,setRequests]=useState<Request[]>([])
   const [experts,setExperts]=useState<StaffEmployee[]>([])
   const [targetId,setTargetId]=useState('')
@@ -30,7 +30,7 @@ export function ServerStaffRequests({appealId}:{appealId?:string}){
     {feedback&&<p role="status">{feedback}</p>}
     {appealId?<>
       <label className="field">Действие<select className="input" value={kind} onChange={e=>setKind(e.target.value)}><option value="transfer">Передать обращение</option><option value="colleague">Привлечь коллегу</option></select></label>
-      <label className="field">Специалист<select className="input" value={targetId} onChange={e=>setTargetId(e.target.value)}><option value="">Выберите специалиста</option>{experts.map(e=><option key={e.id} value={e.id}>{e.name} · {serverRoles[e.role]}</option>)}</select></label>
+      <label className="field">Специалист<select className="input" value={targetId} onChange={e=>setTargetId(e.target.value)}><option value="">Выберите специалиста</option>{experts.filter(e=>e.id!==currentExpertId).map(e=><option key={e.id} value={e.id}>{e.name} · {serverRoles[e.role]}</option>)}</select></label>
       <button className="button" disabled={busy||!targetId} onClick={()=>{void send()}}>Отправить запрос оператору</button>
     </>:requests.map(q=><article className="stack" key={q.id}><p>{q.kind==='transfer'?'Передача':'Коллега'} · {q.appealId} · {experts.find(e=>e.id===q.targetId)?.name??'Специалист недоступен'}</p><div className="actions">
       <button className="button" disabled={busy} onClick={()=>{void send(q.id,true)}}>Одобрить</button><button className="button secondary" disabled={busy} onClick={()=>{void send(q.id,false)}}>Отклонить</button>
