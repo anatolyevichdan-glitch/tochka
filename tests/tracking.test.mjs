@@ -15,3 +15,18 @@ test('tracking handoff is consumed once and never accepts malformed values',()=>
   api.handoffTracking(valid); assert.equal(api.takeTracking(),valid); assert.equal(api.takeTracking(),'')
   api.handoffTracking('bad'); assert.equal(api.takeTracking(),'')
 })
+
+test('switching appeals replaces the pending secret instead of retaining the previous one',()=>{
+  const first='OTK-'+'A'.repeat(64)
+  const second='OTK-'+'B'.repeat(64)
+  api.handoffTracking(first)
+  api.handoffTracking(second)
+  assert.equal(api.takeTracking(),second)
+  assert.equal(api.takeTracking(),'')
+})
+
+test('invalid handoff clears an earlier pending secret',()=>{
+  api.handoffTracking('OTK-'+'C'.repeat(64))
+  api.handoffTracking('invalid')
+  assert.equal(api.takeTracking(),'')
+})
