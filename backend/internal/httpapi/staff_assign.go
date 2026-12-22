@@ -1,3 +1,4 @@
+// Назначение специалиста оператором и изменение статуса ответственным специалистом.
 package httpapi
 
 import (
@@ -23,6 +24,7 @@ func registerStaffAssign(mux *http.ServeMux, store auth.Store) {
 			fail(w, 400, "Проверьте специалиста и приоритет")
 			return
 		}
+		// Привязываем обращение к активному специалисту и меняем приоритет.
 		result, err := store.Pool.Exec(r.Context(), `UPDATE appeals SET expert_id = $2, priority = $3,
 			status = CASE WHEN status = 'new' THEN 'waiting' ELSE status END
 			WHERE id = $1 AND status <> 'closed' AND EXISTS
@@ -48,6 +50,7 @@ func registerStaffAssign(mux *http.ServeMux, store auth.Store) {
 			fail(w, 400, "Проверьте статус")
 			return
 		}
+		// Обновляем статус и дату завершения только для назначенного специалиста.
 		result, err := store.Pool.Exec(r.Context(), `UPDATE appeals SET status=$3,
 			closed_at=CASE WHEN $3='closed' THEN now() ELSE NULL END
 			WHERE id=$1 AND expert_id=$2 AND status<>'closed'`, r.PathValue("id"), e.ID, input.Status)

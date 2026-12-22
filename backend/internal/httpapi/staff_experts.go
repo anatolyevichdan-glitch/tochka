@@ -1,3 +1,4 @@
+// Получение списка специалистов, доступных для назначения.
 package httpapi
 import("net/http";"github.com/anatolyevichdan-glitch/tochka/backend/internal/auth")
 func registerStaffExperts(mux *http.ServeMux,store auth.Store,roles []string){

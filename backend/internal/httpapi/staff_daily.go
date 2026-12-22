@@ -1,3 +1,4 @@
+// Динамика количества обращений по дням за последние 30 дней.
 package httpapi
 
 import (
@@ -8,6 +9,7 @@ import (
 
 func registerStaffDaily(mux *http.ServeMux, store auth.Store) {
 	mux.HandleFunc("GET /api/staff/statistics/daily", staffHandler(store, []string{"admin", "analyst"}, func(w http.ResponseWriter, r *http.Request, _ auth.Employee) {
+		// Группируем записи по датам UTC и подсчитываем количество.
 		rows, err := store.Pool.Query(r.Context(), `SELECT to_char(created_at AT TIME ZONE 'UTC','YYYY-MM-DD'),count(*) FROM appeals
 			WHERE created_at>=now()-interval '30 days' GROUP BY 1 ORDER BY 1`)
 		if err != nil {

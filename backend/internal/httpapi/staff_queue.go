@@ -1,3 +1,4 @@
+// Очередь обращений с сортировкой по приоритету и фильтрацией по правам.
 package httpapi
 
 import (
@@ -26,6 +27,7 @@ func registerStaffQueue(mux *http.ServeMux, store auth.Store) {
 	mux.HandleFunc("GET /api/staff/appeals", staffHandler(store, roles, func(w http.ResponseWriter, r *http.Request, employee auth.Employee) {
 		offset:=0
 		if value:=r.URL.Query().Get("offset");value!=""{var err error;offset,err=strconv.Atoi(value);if err!=nil||offset<0||offset>1000000{fail(w,400,"Некорректная страница очереди");return}}
+		// SQL ограничивает доступ специалиста назначенными обращениями и скрывает описание от оператора.
 		rows, err := store.Pool.Query(r.Context(), `SELECT a.id, a.category, a.status, a.priority,
 			COALESCE(a.expert_id::text, ''), CASE WHEN $2 THEN a.description ELSE '' END, a.created_at, a.suggested_category, a.crisis_hint,COALESCE(a.preferred_expert_id::text,'')
 			FROM appeals a WHERE NOT $2 OR a.expert_id = $1::uuid OR EXISTS

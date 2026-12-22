@@ -1,3 +1,4 @@
+// Проверка сессии и роли сотрудника перед выполнением защищённого HTTP-обработчика.
 package httpapi
 
 import (
@@ -18,6 +19,7 @@ func staffHandler(store auth.Store, roles []string, next func(http.ResponseWrite
 			fail(w, 403, "Запрос отклонён")
 			return
 		}
+		// Получаем токен сессии из cookie браузера.
 		cookie, err := r.Cookie(sessionCookie)
 		if err != nil {
 			fail(w, 401, "Войдите в кабинет")
@@ -25,11 +27,13 @@ func staffHandler(store auth.Store, roles []string, next func(http.ResponseWrite
 		}
 		ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
 		defer cancel()
+		// Проверяем токен по таблице staff_sessions.
 		employee, err := store.Authenticate(ctx, cookie.Value)
 		if err != nil {
 			fail(w, 401, "Войдите в кабинет")
 			return
 		}
+		// Проверяем, разрешена ли сотруднику запрошенная операция.
 		for _, role := range roles {
 			if employee.Role == role {
 				next(w, r.WithContext(ctx), employee)

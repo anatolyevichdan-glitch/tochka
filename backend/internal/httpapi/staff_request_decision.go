@@ -1,3 +1,4 @@
+// Обработка запроса оператором: передача специалисту или подключение коллеги.
 package httpapi
 
 import (
@@ -18,6 +19,7 @@ func registerRequestDecision(mux *http.ServeMux, store auth.Store) {
 			fail(w, 400, "Некорректный запрос")
 			return
 		}
+		// Начинаем транзакцию, чтобы решение и назначение изменились вместе.
 		tx, err := store.Pool.Begin(r.Context())
 		if err != nil {
 			fail(w, 503, "Решение недоступно")
@@ -39,6 +41,7 @@ func registerRequestDecision(mux *http.ServeMux, store auth.Store) {
 				fail(w, 409, "Специалист недоступен")
 				return
 			}
+			// При передаче меняем ответственного, иначе добавляем коллегу.
 			if kind == "transfer" {
 				_, err = tx.Exec(r.Context(), `UPDATE appeals SET expert_id=$2 WHERE id=$1`, appeal, target)
 			} else {
@@ -50,6 +53,7 @@ func registerRequestDecision(mux *http.ServeMux, store auth.Store) {
 			}
 			status = "approved"
 		}
+		// Записываем итоговый статус запроса.
 		_, err = tx.Exec(r.Context(), `UPDATE staff_requests SET status=$2 WHERE id=$1`, r.PathValue("id"), status)
 		if err != nil {
 			fail(w, 503, "Решение не сохранено")

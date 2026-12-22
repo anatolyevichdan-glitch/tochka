@@ -1,3 +1,4 @@
+// Обезличенная статистика и список сотрудников для администратора.
 package httpapi
 
 import (
@@ -8,6 +9,7 @@ import (
 
 func registerStaffAdmin(mux *http.ServeMux, store auth.Store) {
 	mux.HandleFunc("GET /api/staff/statistics", staffHandler(store, []string{"admin", "analyst"}, func(w http.ResponseWriter, r *http.Request, _ auth.Employee) {
+		// Группируем обращения по категории и статусу без чтения переписки.
 		rows, err := store.Pool.Query(r.Context(), `SELECT category,status,count(*) FROM appeals GROUP BY category,status ORDER BY category,status`)
 		if err != nil {
 			fail(w, 503, "Статистика недоступна")
