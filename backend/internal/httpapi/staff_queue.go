@@ -32,7 +32,8 @@ func registerStaffQueue(mux *http.ServeMux, store auth.Store) {
 			COALESCE(a.expert_id::text, ''), CASE WHEN $2 THEN a.description ELSE '' END, a.created_at, a.suggested_category, a.crisis_hint,COALESCE(a.preferred_expert_id::text,'')
 			FROM appeals a WHERE NOT $2 OR a.expert_id = $1::uuid OR EXISTS
 			(SELECT 1 FROM appeal_colleagues c WHERE c.appeal_id = a.id AND c.employee_id = $1::uuid)
-			ORDER BY CASE a.priority WHEN 'urgent' THEN 0 WHEN 'normal' THEN 1 ELSE 2 END, a.created_at,a.id
+			ORDER BY CASE WHEN a.status='closed' THEN 2 WHEN a.status='new' THEN 0 ELSE 1 END,
+			CASE a.priority WHEN 'urgent' THEN 0 WHEN 'normal' THEN 1 ELSE 2 END, a.created_at DESC,a.id DESC
 			LIMIT 500 OFFSET $3`, employee.ID, expertRole(employee.Role),offset)
 		if err != nil {
 			fail(w, 503, "Очередь недоступна")

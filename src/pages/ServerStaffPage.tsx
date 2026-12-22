@@ -1,6 +1,5 @@
 // Серверный кабинет сотрудников с проверкой сессии и разделением интерфейса по ролям.
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
 import { staffRequest, type StaffEmployee } from '../api/staff'
 import { PageHeading } from '../components/Common'
 import { ServerStaffLogin } from '../components/ServerStaffLogin'
@@ -29,7 +28,7 @@ export function ServerStaffPage(){
     catch{setError('Не удалось завершить сессию. Повторите выход.')}
   }
   return <section className="wrap page stack">
-    <PageHeading title="Серверный кабинет сотрудников">Доступ к данным определяется учётной записью.</PageHeading>
+    <PageHeading title="Кабинет сотрудников">Доступ к данным определяется учётной записью.</PageHeading>
     {error&&<p className="error" role="alert">{error}</p>}
     {loading?<p role="status">Проверяем сессию…</p>:employee?<>
       <p>{employee.name} · {serverRoles[employee.role]}</p>
@@ -37,6 +36,6 @@ export function ServerStaffPage(){
       {['operator','psychologist','lawyer','conflictologist'].includes(employee.role) && (selected?<ServerExpertCase key={selected.id} appeal={selected} canManage={selected.expertId===employee.id} onClose={()=>setSelected(null)}/>:<ServerQueue employee={employee} onSelect={setSelected}/>)}
       {['admin','analyst'].includes(employee.role)&&<ServerAdmin key={employee.id} employee={employee}/>}
     </>:<ServerStaffLogin onLogin={person=>{setSelected(null);setError('');setEmployee(person)}}/>}
-    <Link className="text-link" to="/staff/login">Учебные кабинеты</Link>
+
   </section>
 }

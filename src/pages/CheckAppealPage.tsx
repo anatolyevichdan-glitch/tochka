@@ -54,8 +54,8 @@ export function CheckAppealPage() {
           <div><h2 className="text-2xl">{appeal.category}</h2><p className="subtle mt-1">Создано {shortDate(appeal.createdAt)}</p></div>
           <ol className="grid gap-2 sm:grid-cols-2" aria-label="Статусы обращения">{statuses.map(status => <li key={status} aria-current={status === appeal.status ? 'step' : undefined}
             className={status === appeal.status ? 'rounded-md bg-sage px-3 py-2 font-semibold text-forest' : 'rounded-md border border-[#d9dfd2] px-3 py-2 text-[#535f56]'}>{status}</li>)}</ol>
-          <div className="actions"><Link className="button" to={'/appeal/' + appeal.id + '/chat'}><MessageCircle size={17}/> Открыть чат</Link>
-            {appeal.expertId && <Link className="button secondary" to={'/appeal/new?previous=' + appeal.id}>Повторное обращение <ArrowRight size={17}/></Link>}
+          <div className="actions"><Link className="button" to={'/demo/appeal/' + appeal.id + '/chat'}><MessageCircle size={17}/> Открыть чат</Link>
+            {appeal.expertId && <Link className="button secondary" to={'/demo/appeal/new?previous=' + appeal.id}>Повторное обращение <ArrowRight size={17}/></Link>}
           </div>
         </article>
         {(!appeal.expertId && appeal.status !== 'Завершено') && <aside className="panel stack">

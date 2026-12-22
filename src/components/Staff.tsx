@@ -39,15 +39,15 @@ export function StaffFrame({ desk, title, employee, tabs, activeTab, onTab, chil
       <nav aria-label="Разделы кабинета">
         {tabs.map((tab, index) => <button type="button" key={tab} aria-pressed={activeTab === tab} onClick={() => onTab(tab)}>{index === 0 ? <Icon size={17}/> : <Users size={17}/>} {tab}</button>)}
       </nav>
-      <Link className="text-link staff-switch" to="/staff/login"><ArrowLeftRight size={17}/>Сменить роль</Link>
+      <Link className="text-link staff-switch" to="/demo/staff/login"><ArrowLeftRight size={17}/>Сменить роль</Link>
     </aside>
-    <div className="staff-content"><PageHeading eyebrow="Учебный кабинет" title={title} />{children}</div>
+    <div className="staff-content"><PageHeading eyebrow="Локальный кабинет" title={title} /><p className="notice">Здесь только локальные данные. Новые обращения доступны в <Link className="text-link" to="/staff/server">основном кабинете</Link>.</p>{children}</div>
   </section>
 }
 
 export function StaffRequired() {
-  return <section className="wrap page narrow"><PageHeading title="Вход в учебный кабинет">Выберите тестового сотрудника подходящей роли.</PageHeading>
-    <Link className="button" to="/staff/login">Выбрать сотрудника <ArrowUpRight size={17}/></Link>
+  return <section className="wrap page narrow"><PageHeading title="Вход в локальный кабинет">Выберите тестового сотрудника подходящей роли.</PageHeading>
+    <Link className="button" to="/demo/staff/login">Выбрать сотрудника <ArrowUpRight size={17}/></Link>
   </section>
 }
 

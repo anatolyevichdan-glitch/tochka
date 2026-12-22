@@ -20,21 +20,40 @@ export function ServerQueue({ employee, onSelect }: { employee:StaffEmployee; on
   const [participation,setParticipation]=useState('')
   const [more,setMore]=useState(false)
   const loadedCount=useRef(0)
-  const reading=useRef(false)
+  const [loading,setLoading]=useState(true)
+  const [expertError,setExpertError]=useState('')
+  const lifetime=useRef<AbortController|null>(null)
+  const reading=useRef<{signal?:AbortSignal}|null>(null)
+  // Очередь обращений загружается независимо от списка специалистов.
   const load=useCallback(async(signal?:AbortSignal,offset=0)=>{
-    if(reading.current||signal?.aborted)return;reading.current=true
+    signal=signal??lifetime.current?.signal
+    if(signal?.aborted||(reading.current&&!reading.current.signal?.aborted))return
+    const request={signal}
+    reading.current=request
+    setLoading(true)
     try{
-      const people=await staffRequest<Expert[]>('/experts','GET',undefined,signal)
       let queue:StaffAppeal[]=[];let batch:StaffAppeal[]=[]
       const target=offset?500:Math.max(500,loadedCount.current)
       do{batch=await staffRequest<StaffAppeal[]>('/appeals?offset='+(offset+queue.length),'GET',undefined,signal);queue.push(...batch)}while(batch.length===500&&queue.length<target&&!signal?.aborted)
-      loadedCount.current=offset+queue.length
       if(signal?.aborted)return
-      setAppeals(current=>offset?[...new Map([...current,...queue].map(a=>[a.id,a])).values()]:queue);setMore(batch.length===500);setExperts(people);setError('')
-    }catch{if(!signal?.aborted)setError('Очередь недоступна. Проверьте сессию и обновите список.')}
-    finally{reading.current=false}
+      loadedCount.current=offset+queue.length
+      setAppeals(current=>offset?[...new Map([...current,...queue].map(a=>[a.id,a])).values()]:queue);setMore(batch.length===500);setError('')
+    }catch{if(!signal?.aborted)setError('Не удалось загрузить очередь. Обновите список.')}
+    finally{if(reading.current===request){reading.current=null;if(!signal?.aborted)setLoading(false)}}
   },[])
-  useEffect(()=>{const c=new AbortController();void load(c.signal);const timer=window.setInterval(()=>{void load(c.signal)},15000);return()=>{window.clearInterval(timer);c.abort()}},[load])
+  const loadExperts=useCallback(async(signal:AbortSignal)=>{
+    try{
+      const people=await staffRequest<Expert[]>('/experts','GET',undefined,signal)
+      if(!signal.aborted){setExperts(people);setExpertError('')}
+    }catch{if(!signal.aborted)setExpertError('Список специалистов недоступен. Очередь обращений продолжает работать.')}
+  },[])
+  useEffect(()=>{
+    const c=new AbortController();lifetime.current=c
+    const refresh=()=>{void load(c.signal);void loadExperts(c.signal)}
+    refresh()
+    const timer=window.setInterval(refresh,5000)
+    return()=>{window.clearInterval(timer);c.abort();if(lifetime.current===c)lifetime.current=null}
+  },[load,loadExperts])
   async function assign(event:React.FormEvent<HTMLFormElement>,id:string){
     event.preventDefault();if(busy)return
     const data=new FormData(event.currentTarget)
@@ -45,7 +64,7 @@ export function ServerQueue({ employee, onSelect }: { employee:StaffEmployee; on
   }
   const visible=appeals.filter(a=>(!participation||(participation==='owner'?a.expertId===employee.id:a.expertId!==employee.id))&&(!status||a.status===status)&&(!category||a.category===category)&&(!priority||a.priority===priority)&&(a.id+' '+serverCategories[a.category]+' '+serverStatuses[a.status]+' '+serverPriorities[a.priority]).toLowerCase().includes(query.trim().toLowerCase()))
   return <div className="stack">
-    <div className="actions"><button className="button secondary" onClick={()=>{void load()}}>Обновить очередь</button><span role="status">Загружено обращений: {appeals.length}</span>{more&&<button className="button secondary" onClick={()=>{void load(undefined,appeals.length)}}>Загрузить ещё</button>}</div>
+    <div className="actions"><button className="button secondary" onClick={()=>{void load();if(lifetime.current)void loadExperts(lifetime.current.signal)}}>Обновить очередь</button><span role="status">Загружено обращений: {appeals.length}</span>{more&&<button className="button secondary" onClick={()=>{void load(undefined,appeals.length)}}>Загрузить ещё</button>}</div>
     <label className="field">Поиск по категории, статусу или номеру карточки<input className="input" value={query} onChange={e=>setQuery(e.target.value)}/></label>
     <div className="grid gap-3 sm:grid-cols-3">
       <label className="field">Статус<select className="input" value={status} onChange={e=>setStatus(e.target.value)}><option value="">Все</option>{Object.entries(serverStatuses).map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label>
@@ -57,13 +76,15 @@ export function ServerQueue({ employee, onSelect }: { employee:StaffEmployee; on
     <p role="status">По текущим фильтрам: {visible.length}</p>
     {!!appeals.length&&!visible.length&&<p>По этим фильтрам обращений нет.</p>}
     <button className="button secondary self-start" onClick={()=>{setQuery('');setStatus('');setCategory('');setPriority('');setParticipation('')}}>Сбросить фильтры</button>
-    {!appeals.length&&<p>Доступных обращений нет.</p>}
+    {loading&&!appeals.length&&<p role="status">Загружаем обращения...</p>}
+    {!loading&&!error&&!appeals.length&&<p>Доступных обращений нет.</p>}
+    {expertError&&<p className="error" role="alert">{expertError}</p>}
     {employee.role==='operator'&&<ServerStaffRequests/>}
     {visible.map(a=><article className="panel stack" key={a.id+':'+a.expertId+':'+a.priority}>
       <h2 className="text-xl">{serverCategories[a.category]}</h2><code className="break-all">{a.id}</code>
       <p>Статус: {serverStatuses[a.status]} · Приоритет: {serverPriorities[a.priority]}</p>
       {employee.role==='operator'&&a.preferredExpertId&&<p>Предпочтительный специалист: {experts.find(e=>e.id===a.preferredExpertId)?.name??'Недоступен'}</p>}
-      {employee.role==='operator'&&<p className="subtle">Учебная ML-подсказка: {serverCategories[a.suggestedCategory]??'Другое'}{a.crisisHint?' · обнаружены кризисные фразы':''}. Модель обучена на синтетических примерах; решение принимает оператор.</p>}
+      {employee.role==='operator'&&<p className="subtle">Рекомендация классификатора: {serverCategories[a.suggestedCategory]??'Другое'}{a.crisisHint?' · обнаружены кризисные фразы':''}. Решение принимает оператор.</p>}
       {employee.role==='operator'?<form className="stack" onSubmit={e=>{void assign(e,a.id)}}>
         <label className="field">Специалист<select name="expertId" className="input" defaultValue={a.expertId} required>
           <option value="">Выберите специалиста</option>{experts.map(e=><option value={e.id} key={e.id}>{e.name} · {serverRoles[e.role]} · в работе: {e.workload}</option>)}

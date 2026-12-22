@@ -8,7 +8,7 @@ export function HelpPage() {
   const notes = [
     ['Трудно начать разговор', say('Можно начать с одного предложения: «Мне сейчас тяжело, можно с вами поговорить?» Не обязательно сразу рассказывать всё.', 'Можно начать с одного предложения: «Мне сейчас тяжело, можно поговорить?» Не обязательно сразу рассказывать всё.')],
     ['Травля или конфликт', say('Если это безопасно, обратитесь к человеку, которому доверяете. Можно заранее записать, что произошло и какая поддержка нужна.', 'Если это безопасно, обратись к человеку, которому доверяешь. Можно заранее записать, что произошло и какая поддержка нужна.')],
-    ['Ожидание ответа', say('Сохраните номер обращения и вернитесь к нему в этом браузере. В учебной версии появится пример ответа.', 'Сохрани номер обращения и вернись к нему в этом браузере. В учебной версии появится пример ответа.')],
+    ['Ожидание ответа', say('Сохраните номер обращения и используйте его для проверки статуса и переписки.', 'Сохрани номер обращения и используй его для проверки статуса и переписки.')],
   ]
 
   return <section className="wrap page narrow">
@@ -22,7 +22,7 @@ export function HelpPage() {
       <section className="pt-3"><h2 className="mb-4">Короткие памятки</h2>
         {notes.map(([title, description]) => <details key={title} className="group border-t border-[#d9dfd2] py-3"><summary className="flex cursor-pointer list-none items-center justify-between gap-3 font-semibold">{title}<ChevronDown size={18} className="shrink-0 group-open:rotate-180" /></summary><p className="mt-3 text-[#535f56]">{description}</p></details>)}
       </section>
-      <Link className="button secondary" to="/appeal/new">Открыть учебную форму <ArrowUpRight size={17} /></Link>
+      <Link className="button secondary" to="/appeal/server/new">Создать обращение <ArrowUpRight size={17} /></Link>
     </div>
   </section>
 }

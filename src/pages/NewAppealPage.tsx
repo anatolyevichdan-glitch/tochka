@@ -81,7 +81,7 @@ export function NewAppealPage() {
     <PageHeading eyebrow="Новое обращение" title="Учебное обращение создано">{say('Сохраните номер, чтобы вернуться к статусу и переписке.', 'Сохрани номер, чтобы вернуться к статусу и переписке.')}</PageHeading>
     <div className="panel stack"><h2 ref={heading} tabIndex={-1} className="text-lg">Номер обращения</h2>
       <code className="tracking-number" ref={code}>{id}</code>
-      <div className="actions"><button className="button secondary" type="button" onClick={copy}><Copy size={17}/> Скопировать номер</button><Link className="button" to={'/appeal/check?number=' + id}>Проверить статус <ArrowUpRight size={17}/></Link></div>
+      <div className="actions"><button className="button secondary" type="button" onClick={copy}><Copy size={17}/> Скопировать номер</button><Link className="button" to={'/demo/appeal/check?number=' + id}>Проверить статус <ArrowUpRight size={17}/></Link></div>
       <p className="success" role="status">{copied}</p>
     </div>
     <DemoNotice>Обращение сохранено в этом браузере. Памятки доступны во время ожидания, а учебный ответ можно посмотреть в чате.</DemoNotice>

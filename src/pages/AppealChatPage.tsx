@@ -29,7 +29,7 @@ export function AppealChatPage() {
   if (!appeal) return <MissingAppeal/>
   const expert = employees.find(employee => employee.id === appeal.expertId)
   return <section className="wrap page max-w-[54rem]">
-    <Link className="text-link mb-5 inline-flex items-center gap-2" to={'/appeal/check?number=' + appeal.id}><ArrowLeft size={17}/> К статусу</Link>
+    <Link className="text-link mb-5 inline-flex items-center gap-2" to={'/demo/appeal/check?number=' + appeal.id}><ArrowLeft size={17}/> К статусу</Link>
     <PageHeading title="Переписка" eyebrow={appeal.id}>{appeal.category} · {appeal.status}{expert && ' · ' + expert.role.toLowerCase()}</PageHeading>
     <div className="stack">
       <DemoNotice>В чате доступны учебные ответы и сообщения из кабинета эксперта. Реальные консультации в прототипе не проводятся.</DemoNotice>

@@ -62,6 +62,17 @@ func TestAppealHTTP(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// Проверяем, что новое обращение видно оператору, но не постороннему специалисту.
+	_, operator := testEmployee(t, pool, "operator")
+	_, expert := testEmployee(t, pool, "psychologist")
+	status, body := staffRequest(t, server.URL, "GET", "/api/staff/appeals", "", operator)
+	if status != 200 || !strings.Contains(body, created.Appeal.ID) || strings.Contains(body, created.Appeal.Description) {
+		t.Fatal("new appeal missing from operator queue or private description leaked")
+	}
+	status, body = staffRequest(t, server.URL, "GET", "/api/staff/appeals", "", expert)
+	if status != 200 || strings.Contains(body, created.Appeal.ID) {
+		t.Fatal("unassigned expert can see new appeal")
+	}
 	var found appeals.Appeal
 	if post("/api/appeals/check", string(query), &found) != 200 || found.ID != created.Appeal.ID {
 		t.Fatal("created appeal cannot be found")
