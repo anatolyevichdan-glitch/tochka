@@ -78,13 +78,13 @@ export function NewAppealPage() {
   }
 
   if (id) return <section className="wrap page narrow stack">
-    <PageHeading eyebrow="Новое обращение" title="Учебное обращение создано">{say('Сохраните номер, чтобы вернуться к статусу и переписке.', 'Сохрани номер, чтобы вернуться к статусу и переписке.')}</PageHeading>
+    <PageHeading eyebrow="Новое обращение" title="Локальное обращение создано">{say('Сохраните номер, чтобы вернуться к статусу и переписке.', 'Сохрани номер, чтобы вернуться к статусу и переписке.')}</PageHeading>
     <div className="panel stack"><h2 ref={heading} tabIndex={-1} className="text-lg">Номер обращения</h2>
       <code className="tracking-number" ref={code}>{id}</code>
       <div className="actions"><button className="button secondary" type="button" onClick={copy}><Copy size={17}/> Скопировать номер</button><Link className="button" to={'/demo/appeal/check?number=' + id}>Проверить статус <ArrowUpRight size={17}/></Link></div>
       <p className="success" role="status">{copied}</p>
     </div>
-    <DemoNotice>Обращение сохранено в этом браузере. Памятки доступны во время ожидания, а учебный ответ можно посмотреть в чате.</DemoNotice>
+    <DemoNotice>Обращение сохранено в этом браузере. Памятки доступны во время ожидания, а автоматический пример ответа можно посмотреть в чате.</DemoNotice>
     <Link className="text-link" to="/help">Открыть памятки</Link>
   </section>
 
@@ -98,7 +98,7 @@ export function NewAppealPage() {
           <span aria-hidden="true">{step > index ? <Check size={14}/> : index + 1}</span>{label}
         </li>)}
       </ol>
-      {urgent && <div className="stack"><Emergency/><Link className="text-link" to="/help">Другие контакты и памятки</Link><p className="subtle">В учебной очереди такому обращению присваивается статус срочности.</p></div>}
+      {urgent && <div className="stack"><Emergency/><Link className="text-link" to="/help">Другие контакты и памятки</Link><p className="subtle">В локальной очереди такому обращению присваивается статус срочности.</p></div>}
       <form className="panel stack" noValidate onSubmit={event => { event.preventDefault(); next() }}>
         <h2 ref={heading} tabIndex={-1} className="text-2xl">{step === 1 ? say(title[step], 'Расскажи о ситуации') : title[step]}</h2>
         {step === 0 && <fieldset>
@@ -110,7 +110,7 @@ export function NewAppealPage() {
         {step === 1 && <>
           <label className="field">Описание<textarea className="input" rows={7} value={description} maxLength={maxLength}
             aria-invalid={Boolean(error)} aria-describedby="description-hint description-count" onChange={event => { setDescription(event.target.value); setError('') }}
-            placeholder="Учебный пример: меня расстроил разговор с одногруппниками…"/></label>
+            placeholder="Пример: меня расстроил разговор с одногруппниками…"/></label>
           <div className="flex flex-wrap justify-between gap-2"><p className="subtle" id="description-hint">От 10 символов. Используйте вымышленную ситуацию.</p><span className="subtle" id="description-count">{description.length} / {maxLength}</span></div>
         </>}
         {step === 2 && <>

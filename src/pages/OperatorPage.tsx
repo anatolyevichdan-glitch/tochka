@@ -49,7 +49,7 @@ export function OperatorPage() {
         </section>
         {active ? <OperatorCase key={active.id} appeal={active} experts={experts} workload={workload}/> : <p className="panel empty">Выберите обращение из очереди.</p>}
       </div> : <section className="panel stack"><h2 className="text-xl">Загруженность специалистов</h2>
-        {!experts.length && <p className="empty">В учебной команде нет доступных специалистов.</p>}
+        {!experts.length && <p className="empty">В локальной команде нет доступных специалистов.</p>}
         <ul className="people-list">{experts.map(person => <li key={person.id}><div><strong>{person.name}</strong><p className="subtle">{person.role}</p></div><span className="chip">Открытых: {workload(person.id)}</span></li>)}</ul>
       </section>}
     </div>
@@ -100,12 +100,12 @@ function OperatorCase({ appeal, experts, workload }: {
         </div>
       </section>}
       {appeal.priority === 'Срочно' && <section className="panel stack">
-        <h3 className="flex items-center gap-2"><AlertTriangle size={18}/> Учебная эскалация</h3>
+        <h3 className="flex items-center gap-2"><AlertTriangle size={18}/> Локальная эскалация</h3>
         <p className="subtle">Смоделируйте выдачу и использование одноразового токена. Данные остаются в браузере.</p>
         {appeal.escalation ? <>
           <code className="break-all">{appeal.escalation.token}</code>
-          {appeal.escalation.used ? <p className="subtle">Токен погашен.</p> : <button className="button secondary justify-self-start" type="button" onClick={() => { demo.escalation(appeal.id, true); setFeedback('Учебная эскалация завершена.') }}>Погасить токен</button>}
-        </> : <button className="button secondary justify-self-start" type="button" onClick={() => demo.escalation(appeal.id)}>Создать учебный токен</button>}
+          {appeal.escalation.used ? <p className="subtle">Токен погашен.</p> : <button className="button secondary justify-self-start" type="button" onClick={() => { demo.escalation(appeal.id, true); setFeedback('Локальная эскалация завершена.') }}>Погасить токен</button>}
+        </> : <button className="button secondary justify-self-start" type="button" onClick={() => demo.escalation(appeal.id)}>Создать локальный токен</button>}
       </section>}
     </>}
     {feedback && <p className="success flex items-center gap-2" role="status"><CircleCheck size={17}/>{feedback}</p>}

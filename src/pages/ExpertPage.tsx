@@ -31,7 +31,7 @@ export function ExpertPage() {
         ['Назначено', assigned.length], ['В работе', assigned.filter(item => item.status === 'В работе').length],
         ['Завершено', assigned.filter(item => item.status === 'Завершено').length], ['Как коллега', invited.length],
       ]}/>
-      <DemoNotice>В этом кабинете видны назначенные вам учебные обращения и диалоги, к которым вас привлекли.</DemoNotice>
+      <DemoNotice>В этом кабинете видны назначенные вам локальные обращения и диалоги, к которым вас привлекли.</DemoNotice>
       <div className="desk-grid">
         <section className="panel stack"><h2 className="text-xl">{tab}</h2>
           <label className="field">Статус<select className="input" value={filter} onChange={event => setFilter(event.target.value)}>
@@ -80,7 +80,7 @@ function ExpertCase({ appeal, employeeId, colleagues }: { appeal: Appeal; employ
           demo.request(appeal.id, action, target)
           setAction('')
           setTarget('')
-          setFeedback('Учебный запрос передан оператору.')
+          setFeedback('Локальный запрос передан оператору.')
         }}>
           <label className="field">{action === 'transfer' ? 'Кому передать обращение' : 'Кого привлечь'}
             <select className="input" value={target} onChange={event => setTarget(event.target.value)}><option value="">Выберите специалиста</option>

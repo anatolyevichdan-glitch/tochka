@@ -63,7 +63,7 @@ export function CheckAppealPage() {
           <p>{waitingNotes[appeal.category] ?? 'Можно подумать, какой вопрос вы хотите задать первым.'}</p><Link className="text-link" to="/help">Открыть памятки и контакты</Link>
         </aside>}
       </>}
-      <DemoNotice>Проверка работает с учебными обращениями этого браузера.</DemoNotice>
+      <DemoNotice>Проверка работает с локальными обращениями этого браузера.</DemoNotice>
       <Link className="text-link" to="/appeal/chat">Переписка по серверному номеру обращения</Link>
       <Link className="text-link" to="/appeal/server/check">Проверить серверное обращение</Link>
     </div>

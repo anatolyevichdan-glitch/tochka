@@ -24,6 +24,7 @@ export function ServerQueue({ employee, onSelect }: { employee:StaffEmployee; on
   const [expertError,setExpertError]=useState('')
   const lifetime=useRef<AbortController|null>(null)
   const reading=useRef<{signal?:AbortSignal}|null>(null)
+  const expertsReading=useRef<AbortSignal|null>(null)
   // Очередь обращений загружается независимо от списка специалистов.
   const load=useCallback(async(signal?:AbortSignal,offset=0)=>{
     signal=signal??lifetime.current?.signal
@@ -42,10 +43,13 @@ export function ServerQueue({ employee, onSelect }: { employee:StaffEmployee; on
     finally{if(reading.current===request){reading.current=null;if(!signal?.aborted)setLoading(false)}}
   },[])
   const loadExperts=useCallback(async(signal:AbortSignal)=>{
+    if(signal.aborted||(expertsReading.current&&!expertsReading.current.aborted))return
+    expertsReading.current=signal
     try{
       const people=await staffRequest<Expert[]>('/experts','GET',undefined,signal)
       if(!signal.aborted){setExperts(people);setExpertError('')}
     }catch{if(!signal.aborted)setExpertError('Список специалистов недоступен. Очередь обращений продолжает работать.')}
+    finally{if(expertsReading.current===signal)expertsReading.current=null}
   },[])
   useEffect(()=>{
     const c=new AbortController();lifetime.current=c

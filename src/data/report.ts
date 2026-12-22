@@ -34,7 +34,7 @@ export async function downloadReport(summary: ReturnType<typeof summarize>) {
   const { default: writeXlsxFile } = await import('write-excel-file')
   const rows = [
     ['Раздел', 'Показатель', 'Количество'],
-    ['Демонстрационные данные', 'Все обращения', summary.total],
+    ['Локальные данные', 'Все обращения', summary.total],
     ...summary.category.map(item => ['Категории', item.label, item.count]),
     ...summary.status.map(item => ['Статусы', item.label, item.count]),
     ...summary.priority.map(item => ['Приоритеты', item.label, item.count]),
@@ -42,7 +42,7 @@ export async function downloadReport(summary: ReturnType<typeof summarize>) {
   ].map(row => row.map(value => ({ value })))
   await writeXlsxFile(rows, {
     fileName: 'otklik-demo-report.xlsx',
-    sheet: 'Учебная статистика',
+    sheet: 'Локальная статистика',
     columns: [{ width: 27 }, { width: 32 }, { width: 16 }],
   })
 }

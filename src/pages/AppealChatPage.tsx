@@ -16,8 +16,8 @@ export function AppealChatPage() {
   const lastUserMessageId = last?.author === 'user' ? last.id : undefined
   const waiting = Boolean(appeal && appeal.status !== 'Завершено' && lastUserMessageId)
   const reply = say(
-    'Учебное сообщение получено. Здесь появится ответ специалиста, когда к платформе подключат консультации.',
-    'Учебное сообщение получено. Здесь появится ответ специалиста, когда к платформе подключат консультации.',
+    'Сообщение сохранено локально. Здесь появится ответ специалиста, когда к платформе подключат консультации.',
+    'Сообщение сохранено локально. Здесь появится ответ специалиста, когда к платформе подключат консультации.',
   )
 
   useEffect(() => {
@@ -32,7 +32,7 @@ export function AppealChatPage() {
     <Link className="text-link mb-5 inline-flex items-center gap-2" to={'/demo/appeal/check?number=' + appeal.id}><ArrowLeft size={17}/> К статусу</Link>
     <PageHeading title="Переписка" eyebrow={appeal.id}>{appeal.category} · {appeal.status}{expert && ' · ' + expert.role.toLowerCase()}</PageHeading>
     <div className="stack">
-      <DemoNotice>В чате доступны учебные ответы и сообщения из кабинета эксперта. Реальные консультации в прототипе не проводятся.</DemoNotice>
+      <DemoNotice>В чате доступны автоматические примеры ответов и сообщения из кабинета эксперта. Этот чат не связан с сервером и не используется для реальных консультаций.</DemoNotice>
       <Chat key={appeal.id} appeal={appeal} author="user" waiting={waiting}/>
       <Link className="text-link" to="/help">Памятки и экстренная помощь</Link>
     </div>

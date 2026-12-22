@@ -7,7 +7,7 @@ import { chooseFiles, DraftFiles, FilePicker, SavedFiles } from './Files'
 import './chat.css'
 
 const labels: Record<Message['author'], string> = {
-  user: 'Заявитель', expert: 'Специалист', demo: 'Демонстрационный ответ',
+  user: 'Заявитель', expert: 'Специалист', demo: 'Автоматический пример ответа',
 }
 
 export function Chat({ appeal, author, employeeId, waiting = false }: { appeal: Appeal; author: 'user' | 'expert'; employeeId?: string; waiting?: boolean }) {
@@ -42,7 +42,7 @@ export function Chat({ appeal, author, employeeId, waiting = false }: { appeal: 
         {message.text && <p>{message.text}</p>}
         <SavedFiles files={message.files}/>
       </article>)}
-      {waiting && <p className="subtle">Готовится учебный ответ…</p>}
+      {waiting && <p className="subtle">Готовится пример ответа…</p>}
     </div>
     {closed ? <p className="chat-footer subtle">Обращение завершено. История переписки доступна для просмотра.</p> : <form className="chat-footer stack" onSubmit={event => { event.preventDefault(); send() }}>
       {author === 'expert' && <label className="field">Тип ответа
@@ -50,7 +50,7 @@ export function Chat({ appeal, author, employeeId, waiting = false }: { appeal: 
           <option value="message">Сообщение</option><option value="recommendation">Рекомендация</option>
         </select></label>}
       <label className="field">Сообщение
-        <textarea className="input" rows={3} maxLength={2500} placeholder="Напишите учебное сообщение…" value={text} onChange={event => setText(event.target.value)} onKeyDown={event => {
+        <textarea className="input" rows={3} maxLength={2500} placeholder="Напишите сообщение…" value={text} onChange={event => setText(event.target.value)} onKeyDown={event => {
           if (event.key !== 'Enter' || event.shiftKey || event.nativeEvent.isComposing) return
           event.preventDefault()
           send()

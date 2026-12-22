@@ -41,7 +41,7 @@ export function AdminPage() {
   return <StaffFrame desk="admin" title={isAdmin ? 'Административная панель' : 'Кабинет аналитика'} employee={employee}
     tabs={tabs} activeTab={activeTab} onTab={next => { setTab(next); setFeedback(''); setEditing(null) }}>
     <div className="stack">
-      <DemoNotice>Показатели рассчитаны по учебным обращениям. В сводку и XLSX входят только агрегированные числа.</DemoNotice>
+      <DemoNotice>Показатели рассчитаны по локальным обращениям. В сводку и XLSX входят только агрегированные числа.</DemoNotice>
       {activeTab === 'Обзор' && <>
         <Metrics values={[
           ['Обращения', summary.total], ['В работе', summary.status.find(item => item.label === 'В работе')?.count ?? 0],
@@ -57,7 +57,7 @@ export function AdminPage() {
           id: crypto.randomUUID(), name: '', role: 'Оператор', active: true,
         })}><Plus size={17}/> Добавить сотрудника</button></div>
         {editing && <EmployeeEditor key={editing.id} item={editing} self={editing.id === employee.id} onCancel={() => setEditing(null)}
-          onSave={person => { demo.saveEmployee(person); setEditing(null); setFeedback('Учебная запись сохранена.') }}/>}
+          onSave={person => { demo.saveEmployee(person); setEditing(null); setFeedback('Локальная запись сохранена.') }}/>}
         {feedback && <p className="success" role="status">{feedback}</p>}
         <label className="field">Поиск сотрудников<input className="input" value={filter} onChange={event => setFilter(event.target.value)} placeholder="Имя или роль"/></label>
         {!found.length && <p className="empty">Сотрудники не найдены.</p>}
@@ -74,7 +74,7 @@ export function AdminPage() {
           {exportState === 'error' && <p className="error" role="alert">Не удалось создать файл. Попробуйте ещё раз.</p>}
         </section>
         {isAdmin && <section className="panel stack">
-          <h2 className="text-xl">Учебные данные</h2><p>Сброс восстановит начальные примеры и удалит обращения, сообщения и записи сотрудников, созданные в этом браузере.</p>
+          <h2 className="text-xl">Локальные данные</h2><p>Сброс восстановит начальные примеры и удалит обращения, сообщения и записи сотрудников, созданные в этом браузере.</p>
           {confirmReset ? <div className="actions"><button className="button" type="button" onClick={() => {
             demo.reset(); setConfirmReset(false); setFeedback('Начальные данные восстановлены.')
           }}>Подтвердить сброс</button><button className="button secondary" type="button" onClick={() => setConfirmReset(false)}>Отмена</button></div>

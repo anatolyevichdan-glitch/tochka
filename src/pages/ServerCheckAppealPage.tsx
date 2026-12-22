@@ -34,7 +34,7 @@ export function ServerCheckAppealPage() {
   }
 
   return <section className="wrap page narrow stack">
-    <PageHeading title="Проверить серверное обращение">Номер не сохраняется в адресной строке или памяти браузера после обновления страницы.</PageHeading>
+    <PageHeading title="Проверить обращение">Номер не сохраняется в адресной строке или памяти браузера после обновления страницы.</PageHeading>
     <form className="panel stack" onSubmit={event => { event.preventDefault(); void check() }}>
       <label className="field">Номер обращения<input className="input font-mono" type="password" autoComplete="off" maxLength={68} value={number}
         onChange={event => { request.current?.abort(); setBusy(false); setNumber(event.target.value); setAppeal(null); setError('') }}/></label>
@@ -48,6 +48,6 @@ export function ServerCheckAppealPage() {
       <p className="whitespace-pre-wrap break-words">{appeal.description}</p>
       <Link className="button" to="/appeal/chat" onClick={()=>handoffTracking(number)}>Открыть переписку</Link>
     </article>}
-    <Link className="text-link" to="/appeal/server/new">Создать серверное обращение</Link>
+    <Link className="text-link" to="/appeal/server/new">Создать обращение</Link>
   </section>
 }

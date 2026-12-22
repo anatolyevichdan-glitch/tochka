@@ -14,12 +14,12 @@ const employees: Employee[] = [
 ]
 
 const samples: Pick<Appeal, 'category' | 'description' | 'status' | 'priority' | 'expertId'>[] = [
-  { category: 'Тревога и стресс', description: 'Учебный пример: трудно отдыхать перед важным событием.', status: 'В работе', priority: 'Обычное', expertId: 'staff-01' },
-  { category: 'Буллинг', description: 'Учебный пример: в общем чате стали публиковать насмешки.', status: 'Новое', priority: 'Обычное' },
-  { category: 'Угроза безопасности', description: 'Учебный пример: автор описал угрозу безопасности.', status: 'Ожидает специалиста', priority: 'Срочно' },
-  { category: 'Конфликты', description: 'Учебный пример: возник спор с одногруппниками.', status: 'В работе', priority: 'Не срочно', expertId: 'staff-02' },
-  { category: 'Семейные проблемы', description: 'Учебный пример: трудно поговорить с близкими.', status: 'Завершено', priority: 'Обычное', expertId: 'staff-01' },
-  { category: 'Другое', description: 'Учебный пример: вопрос о правах учащихся.', status: 'В работе', priority: 'Не срочно', expertId: 'staff-03' },
+  { category: 'Тревога и стресс', description: 'Пример: трудно отдыхать перед важным событием.', status: 'В работе', priority: 'Обычное', expertId: 'staff-01' },
+  { category: 'Буллинг', description: 'Пример: в общем чате стали публиковать насмешки.', status: 'Новое', priority: 'Обычное' },
+  { category: 'Угроза безопасности', description: 'Пример: автор описал угрозу безопасности.', status: 'Ожидает специалиста', priority: 'Срочно' },
+  { category: 'Конфликты', description: 'Пример: возник спор с одногруппниками.', status: 'В работе', priority: 'Не срочно', expertId: 'staff-02' },
+  { category: 'Семейные проблемы', description: 'Пример: трудно поговорить с близкими.', status: 'Завершено', priority: 'Обычное', expertId: 'staff-01' },
+  { category: 'Другое', description: 'Пример: вопрос о правах учащихся.', status: 'В работе', priority: 'Не срочно', expertId: 'staff-03' },
 ]
 
 export function seedData(): DemoData {
@@ -34,7 +34,7 @@ export function seedData(): DemoData {
         files: [],
         messages: index === 0 ? [{
           id: 'sample-intro', author: 'demo', kind: 'message', time: createdAt,
-          text: 'Это учебный пример переписки. Отправьте тестовое сообщение, чтобы увидеть, как работает чат.',
+          text: 'Это пример локальной переписки. Отправьте тестовое сообщение, чтобы увидеть, как работает чат.',
           files: [],
         }] : [],
       }

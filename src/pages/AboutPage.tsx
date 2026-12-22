@@ -1,7 +1,7 @@
 // Информационная страница о назначении сервиса и его ограничениях.
 import { ArrowUpRight, LockKeyhole, MessageCircle, Route, Users } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { DemoNotice, PageHeading } from '../components/Common'
+import { PageHeading } from '../components/Common'
 
 const roles = [
   [Users, 'Заявитель', 'Создаёт обращение без учётной записи и возвращается к диалогу по номеру.'],
@@ -18,7 +18,7 @@ export function AboutPage() {
       <section><h2 className="mb-4">Кто работает с обращением</h2><ul className="divide-y divide-[#d9dfd2] border-y border-[#d9dfd2]">
         {roles.map(([Icon, title, description]) => <li key={title} className="grid grid-cols-[auto_1fr] gap-4 py-4"><Icon className="text-forest" /><div><h3>{title}</h3><p className="mt-1 text-[#535f56]">{description}</p></div></li>)}
       </ul></section>
-      <DemoNotice>Реальные консультанты пока не подключены. Сервис не предназначен для реальных консультаций и экстренной помощи.</DemoNotice>
+      <aside className="notice">Реальные консультанты пока не подключены. Сервис не предназначен для реальных консультаций и экстренной помощи.</aside>
       <Link className="button secondary" to="/how-it-works">Порядок обращения <ArrowUpRight size={17} /></Link>
     </div>
   </section>
