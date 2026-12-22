@@ -1,3 +1,4 @@
+// Механизм миграций: применяем новые SQL-скрипты и проверяем контрольные суммы.
 package database
 
 import (
@@ -16,11 +17,13 @@ import (
 var migrations embed.FS
 
 func Migrate(ctx context.Context, pool *pgxpool.Pool) error {
+	// Выполняем изменения схемы в одной транзакции.
 	tx, err := pool.Begin(ctx)
 	if err != nil {
 		return err
 	}
 	defer tx.Rollback(context.Background())
+	// Блокируем параллельный запуск миграций.
 	if _, err = tx.Exec(ctx, "SELECT pg_advisory_xact_lock(71586321)"); err != nil {
 		return err
 	}
@@ -40,6 +43,7 @@ func Migrate(ctx context.Context, pool *pgxpool.Pool) error {
 			return err
 		}
 		script = bytes.ReplaceAll(script, []byte("\r\n"), []byte("\n"))
+		// Вычисляем контрольную сумму SQL-файла.
 		checksum := sha256.Sum256(script)
 		var previous []byte
 		err = tx.QueryRow(ctx, "SELECT checksum FROM schema_migrations WHERE name = $1", name).Scan(&previous)
@@ -59,5 +63,6 @@ func Migrate(ctx context.Context, pool *pgxpool.Pool) error {
 			return err
 		}
 	}
+	// Фиксируем успешные изменения схемы.
 	return tx.Commit(ctx)
 }

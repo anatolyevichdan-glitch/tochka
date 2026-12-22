@@ -1,3 +1,4 @@
+// Запуск HTTP-сервера, подключение PostgreSQL и регистрация маршрутов.
 package main
 
 import (
@@ -18,6 +19,7 @@ import (
 
 func routes(pool *pgxpool.Pool) http.Handler {
 	mux := http.NewServeMux()
+	// Передаём пул соединений обработчикам запросов.
 	appealRoutes := httpapi.New(appeals.Store{Pool: pool})
 	mux.Handle("/api/appeals", appealRoutes)
 	mux.Handle("/api/appeals/", appealRoutes)
@@ -34,12 +36,14 @@ func routes(pool *pgxpool.Pool) http.Handler {
 func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
+	// Подключаемся к базе по строке из окружения.
 	pool, err := database.Open(ctx, os.Getenv("OTK_DATABASE_URL"))
 	if err != nil {
 		log.Fatal(err)
 	}
 	defer pool.Close()
 	startup, cancel := context.WithTimeout(ctx, 5*time.Second)
+	// Проверяем наличие схемы БД до запуска API.
 	_, err = pool.Exec(startup, "SELECT id FROM appeals LIMIT 0")
 	cancel()
 	if err != nil {
@@ -49,6 +53,7 @@ func main() {
 	if address == "" {
 		address = "127.0.0.1:8080"
 	}
+	// Настраиваем адрес, обработчики и тайм-ауты сервера.
 	server := &http.Server{
 		Addr: address, Handler: routes(pool),
 		ReadHeaderTimeout: 5 * time.Second,

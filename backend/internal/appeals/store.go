@@ -1,3 +1,4 @@
+// Работа с таблицей appeals: создание обращения и поиск по трек-номеру.
 package appeals
 
 import (
@@ -29,10 +30,12 @@ func (store Store) Create(ctx context.Context, input Input) (Created, error) {
 	if err != nil {
 		return Created{}, err
 	}
+	// Исходный номер отдаём заявителю, а хеш сохраняем в базе.
 	number, hash, err := identity.NewTrackingNumber()
 	if err != nil {
 		return Created{}, err
 	}
+	// Определяем приоритет по категории и кризисным фразам.
 	priority := "normal"
 	if input.Category == "safety" || classifier.Crisis(input.Description) {
 		priority = "urgent"
@@ -51,6 +54,7 @@ func (store Store) Create(ctx context.Context, input Input) (Created, error) {
 		}
 		preferred = &employeeID
 	}
+	// Параметризованный INSERT сохраняет обращение и возвращает дату создания.
 	err = store.Pool.QueryRow(ctx, `INSERT INTO appeals
 		(id, tracking_hash, category, description, priority, suggested_category, crisis_hint, preferred_expert_id) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
 		RETURNING created_at`, id, hash[:], input.Category, input.Description, priority, classifier.Category(input.Description), classifier.Crisis(input.Description), preferred).Scan(&appeal.CreatedAt)
@@ -66,6 +70,7 @@ func (store Store) ByTracking(ctx context.Context, number string) (Appeal, error
 		return Appeal{}, ErrNotFound
 	}
 	var appeal Appeal
+	// Ищем запись по хешу номера.
 	err = store.Pool.QueryRow(ctx, `SELECT id, category, description, status, priority, created_at
 		FROM appeals WHERE tracking_hash = $1`, hash[:]).Scan(
 		&appeal.ID, &appeal.Category, &appeal.Description, &appeal.Status, &appeal.Priority, &appeal.CreatedAt)

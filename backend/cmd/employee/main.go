@@ -1,3 +1,4 @@
+// Утилита создания первого сотрудника по переменным окружения.
 package main
 
 import (
@@ -21,6 +22,7 @@ func main() {
 	default:
 		log.Fatal("Invalid employee role")
 	}
+	// Хешируем пароль перед записью в БД.
 	hash, err := auth.HashPassword(os.Getenv("OTK_EMPLOYEE_PASSWORD"))
 	if err != nil {
 		log.Fatal("Set OTK_EMPLOYEE_PASSWORD to a password of 12 to 256 bytes")
@@ -36,6 +38,7 @@ func main() {
 	if err != nil {
 		log.Fatal("Cannot generate employee identity")
 	}
+	// Добавляем сотрудника параметризованным INSERT.
 	_, err = pool.Exec(ctx, `INSERT INTO employees (id, username, display_name, role, password_hash)
 		VALUES ($1, $2, $3, $4, $5)`, id, username, name, role, hash)
 	if err != nil {

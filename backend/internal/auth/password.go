@@ -1,3 +1,4 @@
+// Хеширование паролей PBKDF2-SHA256 с индивидуальной солью.
 package auth
 
 import (
@@ -10,12 +11,14 @@ import (
 	"strings"
 )
 
+// Количество итераций повышает стоимость перебора пароля.
 const iterations = 600000
 
 func HashPassword(password string) (string, error) {
 	if len(password) < 12 || len(password) > 256 {
 		return "", errors.New("password must contain 12 to 256 bytes")
 	}
+	// Создаём случайную соль для каждого пароля.
 	salt := make([]byte, 16)
 	if _, err := rand.Read(salt); err != nil {
 		return "", err
@@ -27,6 +30,7 @@ func HashPassword(password string) (string, error) {
 	return "pbkdf2-sha256$600000$" + hex.EncodeToString(salt) + "$" + hex.EncodeToString(key), nil
 }
 
+// Повторно вычисляем хеш и сравниваем с сохранённым.
 func CheckPassword(encoded, password string) bool {
 	if len(password) > 256 {
 		return false

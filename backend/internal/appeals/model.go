@@ -1,3 +1,4 @@
+// Структуры обращения и проверка категории, описания и кодировки.
 package appeals
 
 import (
@@ -15,6 +16,7 @@ type Input struct {
 	PreviousTracking string `json:"previousTracking,omitempty"`
 }
 
+// Проверяем данные на сервере независимо от интерфейса.
 func (input *Input) Validate() error {
 	input.Description = strings.TrimSpace(input.Description)
 	length := utf8.RuneCountInString(input.Description)

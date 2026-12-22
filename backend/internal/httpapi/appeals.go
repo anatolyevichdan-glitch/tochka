@@ -1,3 +1,4 @@
+// HTTP API: регистрация маршрутов, чтение JSON, создание и проверка обращения.
 package httpapi
 
 import (
@@ -31,6 +32,7 @@ func New(store appeals.Store) http.Handler {
 		}
 		ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
 		defer cancel()
+		// Вызываем слой работы с базой данных.
 		created, err := store.Create(ctx, input)
 		if errors.Is(err, appeals.ErrInvalid) {
 			fail(w, http.StatusBadRequest, "Проверьте категорию и описание от 10 до 2500 символов")
@@ -40,6 +42,7 @@ func New(store appeals.Store) http.Handler {
 			fail(w, http.StatusServiceUnavailable, "Сервис временно недоступен")
 			return
 		}
+		// Возвращаем созданное обращение и секретный номер.
 		writeJSON(w, http.StatusCreated, created)
 	})
 	mux.HandleFunc("POST /api/appeals/check", checkAppeal(store))
@@ -56,6 +59,7 @@ func checkAppeal(store appeals.Store) http.HandlerFunc {
 		}
 		ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
 		defer cancel()
+		// Ищем обращение по номеру.
 		appeal, err := store.ByTracking(ctx, input.Number)
 		if errors.Is(err, appeals.ErrNotFound) {
 			fail(w, http.StatusNotFound, "Обращение не найдено")
