@@ -1,8 +1,10 @@
+// Локальная демонстрационная версия. Данные хранятся в localStorage, а не в PostgreSQL.
 import { useSyncExternalStore } from 'react'
 import { isExpert } from './model'
 import type { Appeal, Attachment, DemoData, Employee, Message, RoutingAppeal } from './model'
 import { seedData } from './seed'
 
+// Ключ хранения учебных обращений в браузере.
 const storageKey = 'otklik:demo:v1'
 function readStored(): DemoData | undefined {
   try {
@@ -31,6 +33,7 @@ function subscribe(listener: () => void) {
   return () => { listeners.delete(listener) }
 }
 
+// Сохраняем учебные данные и уведомляем компоненты React.
 function save(next: DemoData) {
   data = next
   try {
@@ -57,6 +60,7 @@ function registerFiles(files: File[]): Attachment[] {
   })
 }
 
+// Подписываем компоненты на изменения локальных данных.
 export function useDemo() {
   return useSyncExternalStore(subscribe, () => data)
 }
@@ -67,6 +71,7 @@ export function routingView(appeals: Appeal[]): RoutingAppeal[] {
   }))
 }
 
+// Операции демонстрационного режима: обращения, сообщения, сотрудники.
 export const demo = {
   create(input: Pick<Appeal, 'category' | 'description' | 'priority' | 'preferredExpertId'>, files: File[]) {
     const suffix = crypto.randomUUID().replaceAll('-', '').slice(0, 12).toUpperCase()

@@ -1,3 +1,4 @@
+// Запись голоса через браузерный MediaRecorder.
 import { useEffect, useRef, useState } from 'react'
 
 const maxDuration = 60_000
@@ -33,12 +34,15 @@ export function useRecording(onRecord: (file: File) => void) {
     setState('requesting')
     let stream: MediaStream | undefined
     try {
+      // Запрашиваем разрешение на использование микрофона.
       stream = await navigator.mediaDevices.getUserMedia({ audio: true })
       if (!mounted.current) {
         stream.getTracks().forEach(track => track.stop())
         return
       }
+      // Накапливаем фрагменты аудиозаписи.
       const chunks: Blob[] = []
+      // Создаём браузерный объект записи звука.
       const recorder = new MediaRecorder(stream)
       active.current = recorder
       recorder.ondataavailable = event => { if (event.data.size) chunks.push(event.data) }

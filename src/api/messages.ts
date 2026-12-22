@@ -1,3 +1,4 @@
+// HTTP-запросы для чтения и отправки сообщений.
 export interface ChatMessage {
   id: string
   text: string
@@ -20,9 +21,11 @@ export class ChatApiError extends Error {
   }
 }
 
+// Единый адрес API переписки.
 const endpoint = '/api/appeals/messages'
 
 async function request<T>(number: string, options: RequestInit, query = ''): Promise<T> {
+  // Передаём трек-номер в Authorization и параметры запроса.
   const response = await fetch(endpoint + query, {
     ...options,
     cache: 'no-store',
@@ -46,6 +49,7 @@ async function request<T>(number: string, options: RequestInit, query = ''): Pro
   return response.json() as Promise<T>
 }
 
+// Получаем следующую страницу переписки по курсору.
 export function readMessages(number: string, after = '0', signal?: AbortSignal): Promise<MessagePage> {
   if (!/^\d+$/.test(after) || BigInt(after) > 9223372036854775807n) {
     return Promise.reject(new ChatApiError(400, 'Некорректный курсор.'))
@@ -53,6 +57,7 @@ export function readMessages(number: string, after = '0', signal?: AbortSignal):
   return request(number, { method: 'GET', signal }, `?after=${encodeURIComponent(after)}`)
 }
 
+// Отправляем текст сообщения в формате JSON.
 export function sendMessage(number: string, text: string, signal?: AbortSignal): Promise<ChatMessage> {
   return request(number, {
     method: 'POST',

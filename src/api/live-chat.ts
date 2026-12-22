@@ -1,3 +1,4 @@
+// Подключение WebSocket для получения сообщений без перезагрузки.
 import type { MessagePage } from './messages'
 
 export function subscribeChat(path:string,number:string,onPage:(page:MessagePage)=>void):()=>void{
@@ -6,10 +7,13 @@ export function subscribeChat(path:string,number:string,onPage:(page:MessagePage
   let timer:ReturnType<typeof setTimeout>|undefined
   function connect(){
     if(stopped)return
+    // Выбираем защищённый WSS для HTTPS и WS для локального HTTP.
     const protocol=window.location.protocol==='https:'?'wss:':'ws:'
     try{socket=new WebSocket(protocol+'//'+window.location.host+path)}
     catch{timer=setTimeout(connect,5000);return}
+    // После соединения передаём номер обращения и начальный курсор.
     socket.onopen=()=>socket?.send(JSON.stringify({number,after:'0'}))
+    // Разбираем полученную страницу сообщений.
     socket.onmessage=event=>{
       if(stopped)return
       try{
@@ -17,6 +21,7 @@ export function subscribeChat(path:string,number:string,onPage:(page:MessagePage
         if(Array.isArray(page.messages)&&typeof page.nextCursor==='string')onPage(page)
       }catch{/* REST refresh remains available if a frame is malformed. */}
     }
+    // При разрыве пытаемся восстановить соединение через пять секунд.
     socket.onclose=()=>{if(!stopped)timer=setTimeout(connect,5000)}
     socket.onerror=()=>socket?.close()
   }

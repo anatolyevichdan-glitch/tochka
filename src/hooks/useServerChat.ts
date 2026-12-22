@@ -1,3 +1,4 @@
+// React-хук серверного чата: состояние, загрузка, отправка и обновление сообщений.
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ChatApiError, readMessages, sendMessage, type ChatMessage } from '../api/messages'
 import { chatError, isCancelled, mergeMessages } from '../api/chat-state'
@@ -10,11 +11,13 @@ export function useServerChat(number: string) {
   const [ready, setReady] = useState(false)
   const [sending, setSending] = useState(false)
   const [closed, setClosed] = useState(false)
+  // Курсор хранит номер последнего прочитанного сообщения.
   const cursor = useRef('0')
   const reading = useRef<AbortController | null>(null)
   const posting = useRef(false)
   const lifetime = useRef<AbortController | null>(null)
 
+  // Получаем новые страницы истории, не создавая параллельных загрузок.
   const refresh = useCallback(async () => {
     const controller = lifetime.current
     if (!controller || controller.signal.aborted || reading.current === controller) return
@@ -43,11 +46,14 @@ export function useServerChat(number: string) {
     const controller = new AbortController()
     lifetime.current = controller
     void refresh()
+    // Подписываемся на новые сообщения через WebSocket.
     const unsubscribe=subscribeChat('/api/appeals/ws',number,page=>setMessages(current=>mergeMessages(current,page.messages)))
+    // Резервное обновление через HTTP каждые пять секунд.
     const timer = window.setInterval(() => { void refresh() }, 5000)
     return () => { unsubscribe(); controller.abort(); window.clearInterval(timer) }
   }, [refresh])
 
+  // Отправляем сообщение и обновляем состояние интерфейса.
   async function send(text: string): Promise<boolean> {
     const controller = lifetime.current
     if (!controller || controller.signal.aborted || posting.current || closed || !ready) return false

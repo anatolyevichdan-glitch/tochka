@@ -1,3 +1,4 @@
+// Вспомогательные функции состояния чата: объединение сообщений и обработка ошибок.
 import { ChatApiError, type ChatMessage } from './messages'
 
 export function mergeMessages(current: ChatMessage[], incoming: ChatMessage[]): ChatMessage[] {

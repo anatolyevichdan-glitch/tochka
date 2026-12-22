@@ -1,3 +1,4 @@
+// Русские названия серверных ролей, статусов и других кодов интерфейса.
 export const serverRoles:Record<string,string>={
   operator:'Оператор',
   psychologist:'Психолог',

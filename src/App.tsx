@@ -1,8 +1,11 @@
+// Маршрутизация React Router: связываем URL со страницами приложения.
 import type { ComponentType } from 'react'
 import { Route, Routes } from 'react-router-dom'
 import { Layout } from './components/Layout'
 
+// Импортируем компоненты страниц из папки pages.
 const pages = import.meta.glob<Record<string, ComponentType>>('./pages/*Page.tsx', { eager: true })
+// Список адресов и соответствующих компонентов.
 const routes = [
   ['/', 'HomePage'],
   ['/about', 'AboutPage'],
@@ -23,6 +26,7 @@ const routes = [
   ['*', 'NotFoundPage'],
 ]
 
+// Создаём маршруты внутри общего шаблона Layout.
 export function App() {
   return <Routes>
     <Route element={<Layout />}>

@@ -1,3 +1,4 @@
+// Подсчёт учебной статистики и экспорт демонстрационного отчёта в Excel.
 import { categories, priorities, statuses } from './model'
 import type { Appeal } from './model'
 

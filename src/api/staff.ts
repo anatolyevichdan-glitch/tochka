@@ -1,3 +1,4 @@
+// Клиентский API кабинета сотрудников: запросы с серверной сессией и обработка ошибок.
 export interface StaffEmployee { id: string; name: string; role: string }
 export type ManagedEmployee=StaffEmployee&{username:string;active:boolean}
 export class StaffError extends Error {

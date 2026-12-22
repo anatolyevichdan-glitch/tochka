@@ -1,3 +1,4 @@
+// Начальные вымышленные данные демонстрационной версии.
 import type { Appeal, DemoData, Employee } from './model'
 
 export const sampleAppealId = 'OTK-DEMO-0001'
