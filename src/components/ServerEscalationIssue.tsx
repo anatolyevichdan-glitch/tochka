@@ -1,3 +1,4 @@
+// Интерфейс получения одноразового токена экстренной эскалации.
 import { useEffect, useState } from 'react'
 import { staffRequest } from '../api/staff'
 

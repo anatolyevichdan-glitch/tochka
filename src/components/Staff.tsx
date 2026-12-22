@@ -1,3 +1,4 @@
+// Вспомогательные элементы учебного кабинета сотрудников.
 import type { ReactNode } from 'react'
 import { ArrowLeftRight, ArrowUpRight, LayoutDashboard, ListChecks, MessageSquare, Users } from 'lucide-react'
 import { Link } from 'react-router-dom'

@@ -1,3 +1,4 @@
+// Форма добровольной передачи контактных данных для экстренной эскалации.
 import { useState } from 'react'
 
 export function ServerEscalationContact({number}:{number:string}){

@@ -1,3 +1,4 @@
+// Форма создания и редактирования учётных записей сотрудников.
 import { useState } from 'react'
 import { staffRequest } from '../api/staff'
 import type { ManagedEmployee } from '../api/staff'

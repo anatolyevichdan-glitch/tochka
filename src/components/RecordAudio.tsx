@@ -1,3 +1,4 @@
+// Кнопки управления записью аудио и отображение состояния записи.
 import { useEffect } from 'react'
 import { Mic, Square } from 'lucide-react'
 import { useRecording } from '../hooks/useRecording'

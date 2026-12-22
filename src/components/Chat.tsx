@@ -1,3 +1,4 @@
+// Интерфейс демонстрационной переписки: сообщения и форма отправки.
 import { useEffect, useRef, useState } from 'react'
 import { MessageCircle, Send } from 'lucide-react'
 import type { Appeal, Message } from '../data/model'

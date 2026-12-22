@@ -1,3 +1,4 @@
+// Перехват ошибок отрисовки React, чтобы вместо пустой страницы показать сообщение.
 import { Component, type ReactNode } from 'react'
 
 export class ErrorBoundary extends Component<{children:ReactNode},{failed:boolean}> {

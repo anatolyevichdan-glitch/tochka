@@ -1,3 +1,4 @@
+// Общий каркас страниц приложения: навигация, основное содержимое и общие элементы.
 import { useEffect, useState } from 'react'
 import { readPreference, writePreference } from '../api/preferences'
 import { ArrowUpRight, Menu, X } from 'lucide-react'

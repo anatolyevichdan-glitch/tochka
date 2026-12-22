@@ -1,3 +1,4 @@
+// Очередь серверных обращений, фильтры, выбор и назначение специалиста.
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { staffRequest, type StaffEmployee } from '../api/staff'
 import { serverCategories, type ServerAppeal } from '../api/appeals'

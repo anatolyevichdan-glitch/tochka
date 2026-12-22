@@ -1,3 +1,4 @@
+// Повторно используемые элементы интерфейса: заголовки, уведомления и общие функции.
 import { ArrowUpRight, Phone } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link, useOutletContext } from 'react-router-dom'

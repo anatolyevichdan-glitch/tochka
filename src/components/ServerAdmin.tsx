@@ -1,3 +1,4 @@
+// Кабинет администратора и аналитика. Получение статистики, управление сотрудниками и экспорт Excel.
 import { useEffect, useState } from 'react'
 import { staffRequest, type StaffEmployee, type ManagedEmployee } from '../api/staff'
 import { serverCategories, type ServerCategory } from '../api/appeals'
@@ -13,13 +14,16 @@ export function ServerAdmin({employee}:{employee:StaffEmployee}){
   const [employeeQuery,setEmployeeQuery]=useState('')
   const [activeOnly,setActiveOnly]=useState(false)
   const [editing,setEditing]=useState<ManagedEmployee|null|undefined>()
+  // Получаем агрегированные данные через API; список сотрудников доступен администратору.
   async function load(){
     try{setTotals(await staffRequest<Total[]>('/statistics'));setDaily(await staffRequest<{day:string;count:number}[]>('/statistics/daily'));if(employee.role==='admin')setPeople(await staffRequest<ManagedEmployee[]>('/employees'));setError('')}
     catch{setError('Данные недоступны. Проверьте сессию.')}
   }
   useEffect(()=>{void load()},[employee.id])
+  // Формируем Excel-отчёт из полученной статистики.
   async function report(){
     try{
+      // Загружаем библиотеку экспорта только при необходимости.
       const {default:writeXlsxFile}=await import('write-excel-file')
       await writeXlsxFile([[
         [{value:'Категория'},{value:'Статус'},{value:'Количество'}],

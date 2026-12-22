@@ -1,3 +1,4 @@
+// Загрузка, отображение и получение вложений серверного обращения.
 import { useEffect, useState } from 'react'
 import { validateAttachments } from '../api/attachment-validation'
 import { RecordAudio } from './RecordAudio'

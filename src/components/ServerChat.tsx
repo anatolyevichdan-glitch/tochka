@@ -1,3 +1,4 @@
+// Интерфейс серверного чата, связанный с хуком useServerChat.
 import { useEffect, useRef, useState } from 'react'
 import { useServerChat } from '../hooks/useServerChat'
 import './chat.css'

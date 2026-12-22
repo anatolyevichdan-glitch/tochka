@@ -1,3 +1,4 @@
+// Общие компоненты выбора и отображения файлов в интерфейсе.
 import { Download, Paperclip, X } from 'lucide-react'
 import type { ChangeEvent } from 'react'
 import { formatSize } from '../data/model'

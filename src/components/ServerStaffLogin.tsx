@@ -1,3 +1,4 @@
+// Форма настоящего входа сотрудника по логину и паролю через серверный API.
 import { useRef, useState } from 'react'
 import { staffRequest, type StaffEmployee } from '../api/staff'
 

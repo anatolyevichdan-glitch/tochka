@@ -1,3 +1,4 @@
+// Интерфейс запросов на передачу обращения или подключение коллеги.
 import { useEffect, useState } from 'react'
 import { staffRequest, type StaffEmployee } from '../api/staff'
 import { serverRoles } from '../data/server-labels'

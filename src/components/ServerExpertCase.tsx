@@ -1,3 +1,4 @@
+// Рабочая карточка серверного обращения специалиста: история, сообщения и действия по обращению.
 import { useEffect, useRef, useState } from 'react'
 import { staffRequest } from '../api/staff'
 import type { MessagePage } from '../api/messages'
