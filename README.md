@@ -1,4 +1,8 @@
-Отклик - курсовой проект платформы анонимной поддержки с интерфейсом для заявителей и сотрудников: [Сайт](https://otklik.157.228.74.13.sslip.io/).
+Отклик - курсовой проект платформы анонимной поддержки с интерфейсом для заявителей и сотрудников.
+
+Работающий сайт: https://otklik.157.228.74.13.sslip.io/
+Вход сотрудников: https://otklik.157.228.74.13.sslip.io/staff/login
+
 Frontend написан на React и TypeScript, backend - на Go, данные хранятся в PostgreSQL 16.
 Для локального запуска нужны Node.js 22 или новее и Git: выполните `git clone https://github.com/anatolyevichdan-glitch/tochka.git`, затем `cd tochka`, `npm ci` и `npm run dev`, после чего откройте адрес Vite, обычно `http://localhost:5173`.
 Для работы серверных обращений нужны Go 1.26 или новее и PostgreSQL 16: настройте `OTK_DATABASE_URL` и из папки `backend` последовательно запустите `go run ./cmd/migrate` и `go run ./cmd/api` по [инструкции](docs/local-development.md).
