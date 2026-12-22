@@ -1,6 +1,5 @@
 Отклик - курсовой проект платформы анонимной поддержки с интерфейсом для заявителей и сотрудников.
 
-Работающий сайт: https://otklik.157.228.74.13.sslip.io/
 Вход сотрудников: https://otklik.157.228.74.13.sslip.io/staff/login
 
 Frontend написан на React и TypeScript, backend - на Go, данные хранятся в PostgreSQL 16.
