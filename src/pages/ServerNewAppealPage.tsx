@@ -53,6 +53,7 @@ export function ServerNewAppealPage() {
       <p>Номер даёт доступ к статусу и переписке. После обновления страницы он больше не будет показан.</p>
       <button className="button secondary" type="button" onClick={() => { void copy() }}>Скопировать номер</button>
       <p role="status">{copied}</p>
+      <p>Карточка в очереди оператора: <code className="break-all">{created.appeal.id}</code></p>
       <Link className="button" to="/appeal/server/check">Проверить статус</Link>
       <Link className="text-link" to="/appeal/chat" onClick={()=>handoffTracking(created.trackingNumber)}>Открыть переписку</Link>
       <ServerAttachments number={created.trackingNumber}/>

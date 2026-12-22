@@ -55,8 +55,9 @@ export function ServerQueue({ employee, onSelect }: { employee:StaffEmployee; on
     const c=new AbortController();lifetime.current=c
     const refresh=()=>{void load(c.signal);void loadExperts(c.signal)}
     refresh()
+    window.addEventListener('focus',refresh)
     const timer=window.setInterval(refresh,5000)
-    return()=>{window.clearInterval(timer);c.abort();if(lifetime.current===c)lifetime.current=null}
+    return()=>{window.removeEventListener('focus',refresh);window.clearInterval(timer);c.abort();if(lifetime.current===c)lifetime.current=null}
   },[load,loadExperts])
   async function assign(event:React.FormEvent<HTMLFormElement>,id:string){
     event.preventDefault();if(busy)return
@@ -77,7 +78,7 @@ export function ServerQueue({ employee, onSelect }: { employee:StaffEmployee; on
     </div>
     {employee.role!=='operator'&&<label className="field">Участие<select className="input" value={participation} onChange={e=>setParticipation(e.target.value)}><option value="">Все доступные</option><option value="owner">Назначенные мне</option><option value="colleague">Участие коллегой</option></select></label>}
     {error&&<p className="error" role="alert">{error}</p>}
-    <p role="status">По текущим фильтрам: {visible.length}</p>
+    <p role="status">Новых в загруженной очереди: {appeals.filter(a=>a.status==='new').length}. По текущим фильтрам: {visible.length}</p>
     {!!appeals.length&&!visible.length&&<p>По этим фильтрам обращений нет.</p>}
     <button className="button secondary self-start" onClick={()=>{setQuery('');setStatus('');setCategory('');setPriority('');setParticipation('')}}>Сбросить фильтры</button>
     {loading&&!appeals.length&&<p role="status">Загружаем обращения...</p>}
@@ -85,7 +86,8 @@ export function ServerQueue({ employee, onSelect }: { employee:StaffEmployee; on
     {expertError&&<p className="error" role="alert">{expertError}</p>}
     {employee.role==='operator'&&<ServerStaffRequests/>}
     {visible.map(a=><article className="panel stack" key={a.id+':'+a.expertId+':'+a.priority}>
-      <h2 className="text-xl">{serverCategories[a.category]}</h2><code className="break-all">{a.id}</code>
+      <h2 className="text-xl">{serverCategories[a.category]}</h2> <time dateTime={a.createdAt}>Получено: {new Date(a.createdAt).toLocaleString("ru-RU")}</time>
+      <code className="break-all">{a.id}</code>
       <p>Статус: {serverStatuses[a.status]} · Приоритет: {serverPriorities[a.priority]}</p>
       {employee.role==='operator'&&a.preferredExpertId&&<p>Предпочтительный специалист: {experts.find(e=>e.id===a.preferredExpertId)?.name??'Недоступен'}</p>}
       {employee.role==='operator'&&<p className="subtle">Рекомендация классификатора: {serverCategories[a.suggestedCategory]??'Другое'}{a.crisisHint?' · обнаружены кризисные фразы':''}. Решение принимает оператор.</p>}
