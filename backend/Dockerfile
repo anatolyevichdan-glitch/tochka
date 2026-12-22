@@ -1,4 +1,5 @@
 FROM golang:1.26-alpine AS build
+# Сборка исполняемых файлов Go для API, миграций и создания сотрудника.
 WORKDIR /src
 COPY go.mod go.sum ./
 RUN go mod download

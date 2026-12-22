@@ -1,4 +1,5 @@
 FROM node:22-alpine AS build
+# Сборка клиентской части React и размещение собранных файлов в Nginx.
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci

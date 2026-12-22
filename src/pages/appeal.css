@@ -1,4 +1,5 @@
 .steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .35rem; }
+/* Оформление страниц обращения и этапов заполнения формы. */
 .steps li { color: var(--muted); font-weight: 620; font-size: clamp(.7rem, 2.7vw, .87rem); display: grid; justify-items: center; gap: .4rem; padding-bottom: .55rem; border-bottom: 2px solid var(--line); }
 .steps li span { display: grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: #e4ebdf; }
 .steps li[aria-current=step] { color: #254e3e; border-color: #254e3e; }

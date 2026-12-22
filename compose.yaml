@@ -1,4 +1,6 @@
+# Запуск PostgreSQL, миграций, Go API и веб-интерфейса в отдельных контейнерах.
 services:
+  # База PostgreSQL с постоянным томом данных.
   db:
     image: postgres:16-alpine
     environment:
@@ -12,6 +14,7 @@ services:
       interval: 5s
       timeout: 3s
       retries: 20
+  # Подготовка схемы после готовности базы.
   migrate:
     build: ./backend
     entrypoint: [/app/migrate]
@@ -20,6 +23,7 @@ services:
     depends_on:
       db:
         condition: service_healthy
+  # Сервер Go запускается после успешных миграций.
   api:
     build: ./backend
     environment:
@@ -30,6 +34,7 @@ services:
       migrate:
         condition: service_completed_successfully
     restart: unless-stopped
+  # Nginx отдаёт React и направляет запросы /api к Go.
   web:
     build: .
     ports:
@@ -37,5 +42,6 @@ services:
     depends_on:
       - api
     restart: unless-stopped
+# Постоянное хранилище PostgreSQL.
 volumes:
   database:

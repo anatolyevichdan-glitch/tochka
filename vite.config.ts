@@ -1,3 +1,4 @@
+// Настройка Vite: React, Tailwind CSS и прокси API для локальной разработки.
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
