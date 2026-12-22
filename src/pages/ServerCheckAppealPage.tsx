@@ -49,6 +49,5 @@ export function ServerCheckAppealPage() {
       <Link className="button" to="/appeal/chat" onClick={()=>handoffTracking(number)}>Открыть переписку</Link>
     </article>}
     <Link className="text-link" to="/appeal/server/new">Создать серверное обращение</Link>
-    <Link className="text-link" to="/appeal/check">Учебные обращения этого браузера</Link>
   </section>
 }

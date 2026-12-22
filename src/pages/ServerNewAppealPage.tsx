@@ -24,7 +24,7 @@ export function ServerNewAppealPage() {
   async function submit() {
     if (pending.current) return
     if (!consent || [...description.trim()].length < 10) {
-      setError('Добавьте описание от 10 символов и подтвердите использование тестовых данных.')
+      setError('Добавьте описание от 10 символов и подтвердите отсутствие реальных персональных сведений.')
       return
     }
     pending.current = true
@@ -44,8 +44,8 @@ export function ServerNewAppealPage() {
   }
 
   return <section className="wrap page narrow stack">
-    <PageHeading title={created ? 'Обращение сохранено' : 'Создать серверное обращение'}>
-      {say('Используйте вымышленную ситуацию. Учебный проект не предоставляет реальные консультации.','Используй вымышленную ситуацию. Учебный проект не предоставляет реальные консультации.')}
+    <PageHeading title={created ? 'Обращение сохранено' : 'Создать обращение'}>
+      {say('Не указывайте реальные сведения о себе и других людях. Сервис не предоставляет реальные консультации.','Не указывай реальные сведения о себе и других людях. Сервис не предоставляет реальные консультации.')}
     </PageHeading>
     {created ? <div className="panel stack">
       <h2 className="text-xl">Сохраните номер обращения</h2>
@@ -61,12 +61,12 @@ export function ServerNewAppealPage() {
         <label className="field">Тема<select className="input" value={category} onChange={event => setCategory(event.target.value as ServerCategory)}>
           {Object.entries(serverCategories).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
         </select></label>
-        {(category === 'safety'||/суицид|убить себя|покончить с собой|меня убьют|избивают|угроза жизни/iu.test(description)) && <p role="status">При непосредственной угрозе жизни звоните 112. Этот учебный сервис не оказывает экстренную помощь.</p>}
+        {(category === 'safety'||/суицид|убить себя|покончить с собой|меня убьют|избивают|угроза жизни/iu.test(description)) && <p role="status">При непосредственной угрозе жизни звоните 112. Сервис не оказывает экстренную помощь.</p>}
         <label className="field">Описание<textarea className="input" rows={6} maxLength={2500} value={description} onChange={event => setDescription(event.target.value)}/></label>
         <p className="subtle">От 10 до 2500 символов. Вложения и голосовую запись можно добавить после получения номера.</p>
         <label className="field">Номер прошлого обращения (необязательно)<input className="input" type="password" autoComplete="off" maxLength={68} value={previous} onChange={e=>setPrevious(e.target.value)}/></label>
         <p className="subtle">По номеру можно попросить назначить прежнего специалиста. Окончательное назначение выполняет оператор.</p>
-        <label className="checkbox"><input type="checkbox" checked={consent} onChange={event => setConsent(event.target.checked)}/>Я использую только вымышленные сведения</label>
+        <label className="checkbox"><input type="checkbox" checked={consent} onChange={event => setConsent(event.target.checked)}/>Я не отправляю реальные сведения о себе и других людях</label>
         {error && <p role="alert" className="error">{error}</p>}
         <button className="button" type="submit">{busy ? 'Отправляем…' : 'Создать обращение'}</button>
       </fieldset>

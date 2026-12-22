@@ -15,7 +15,7 @@ export function ServerEscalationContact({number}:{number:string}){
     finally{setBusy(false)}
   }
   return <details className="panel stack"><summary>Контакт для кризисной эскалации (необязательно)</summary>
-    <p>При непосредственной опасности звоните 112. Эта форма не вызывает экстренную службу. В учебном проекте указывайте только вымышленные данные.</p>
+    <p>При непосредственной опасности звоните 112. Эта форма не вызывает экстренную службу. Не указывайте реальные контактные данные.</p>
     <form className="stack" onSubmit={e=>{void save(e)}}>
       <label className="field">Способ связи<input className="input" maxLength={1000} minLength={3} required value={contact} onChange={e=>setContact(e.target.value)} autoComplete="off"/></label>
       <label className="checkbox"><input type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)}/>Разрешаю передать этот контакт реагирующей службе по одноразовому токену</label>

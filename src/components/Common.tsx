@@ -27,7 +27,7 @@ export function Emergency() {
 }
 
 export function DemoNotice({ children = 'Вводите только вымышленные сведения. Данные остаются в этом браузере.' }: { children?: ReactNode }) {
-  return <aside className="notice"><strong>Демонстрационный режим</strong><p>{children}</p></aside>
+  return <aside className="notice"><strong>Локальные данные</strong><p>{children}</p></aside>
 }
 
 export function MissingAppeal() {

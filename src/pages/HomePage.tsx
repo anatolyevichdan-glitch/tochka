@@ -39,7 +39,7 @@ export function HomePage() {
           <Link className="button" to="/appeal/server/new">Мне нужна помощь <ArrowUpRight size={18} /></Link>
           <Link className="button secondary" to="/how-it-works">Как это работает <ArrowDown size={16} /></Link>
         </div>
-        <p className="hero-demo">Учебная версия. Сохраните номер для доступа к обращению.</p>
+        <p className="hero-demo">Сохраните номер для доступа к обращению.</p>
       </div>
       <figure className="hero-photo">
         <img src="/images/daria-trofimova.webp" width="1200" height="1800" fetchPriority="high" alt="Женщина сидит рядом с собакой на лугу в лучах заходящего солнца" />
@@ -62,7 +62,7 @@ export function HomePage() {
       <div className="wrap">
         <h2>Почему можно обратиться</h2>
         <ul>{principles.map(([Icon, label]) => <li key={label}><Icon size={20}/>{label}</li>)}</ul>
-        <p>В учебной версии можно пройти весь сценарий с вымышленными данными.</p>
+        <p>Номер обращения позволяет вернуться к переписке без регистрации.</p>
       </div>
     </section>
     <div className="wrap home-emergency"><Emergency /></div>

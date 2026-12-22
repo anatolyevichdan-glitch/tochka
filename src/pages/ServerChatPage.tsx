@@ -29,7 +29,7 @@ export function ServerChatPage() {
 
   return <section className="wrap page max-w-[54rem] stack">
     <PageHeading title="Переписка по номеру обращения">{say('Введите номер обращения, созданного на сервере.','Введи номер обращения, созданного на сервере.')}</PageHeading>
-    <p className="subtle">Переписка сохраняется на сервере. Автоматические учебные ответы здесь не создаются; ответ отправляет сотрудник из серверного кабинета. Используйте только вымышленные ситуации.</p>
+    <p className="subtle">Переписка сохраняется на сервере. Ответ отправляет сотрудник из кабинета. Не отправляйте реальные сведения о себе и других людях.</p>
     {number ? <>
       <button className="button secondary self-start" type="button" onClick={() => setNumber('')}>Выйти из переписки</button>
       <ServerChat key={number} number={number}/>
@@ -44,7 +44,6 @@ export function ServerChatPage() {
       {error && <p className="error" role="alert">{error}</p>}
       <button className="button self-start" type="submit">Открыть переписку</button>
     </form>}
-    <Link className="text-link" to="/appeal/check">Вернуться к учебным обращениям</Link>
     <Link className="text-link" to="/help">Памятки и экстренная помощь</Link>
   </section>
 }

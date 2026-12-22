@@ -39,7 +39,7 @@ export function Layout() {
     <main id="content" tabIndex={-1}><Outlet context={tone} /></main>
     <footer className="footer">
       <div className="wrap footer-grid">
-        <div><Link className="logo" to="/">отклик<span>.</span></Link><p>Учебный прототип анонимной поддержки.</p></div>
+        <div><Link className="logo" to="/">отклик<span>.</span></Link><p>Платформа анонимной поддержки.</p></div>
         <nav aria-label="Ссылки в подвале"><Link to="/about">О проекте</Link><Link to="/help">Экстренная помощь</Link><Link to="/staff/server">Вход для сотрудников</Link></nav>
         <div><a className="emergency-number" href="tel:112">112</a><p>Экстренные службы в России</p>
           <label className="tone">Обращаться на <select value={tone} onChange={(event) => {
