@@ -1,3 +1,4 @@
+// Сохранение зашифрованного контакта и выпуск одноразового токена на 15 минут.
 package appeals
 
 import (
@@ -13,6 +14,7 @@ func (store Store) SaveContact(ctx context.Context, appealID, contact string) er
 	if len(contact) < 3 || len(contact) > 1000 {
 		return ErrInvalid
 	}
+	// Шифруем контакт до записи в базу.
 	data, err := encryptContact(appealID, contact)
 	if err != nil {
 		return err
@@ -36,6 +38,7 @@ func (store Store) IssueEscalation(ctx context.Context, appealID string) (string
 		return "", err
 	}
 	token := hex.EncodeToString(raw)
+	// В БД используется хеш секретного токена.
 	hash := sha256.Sum256([]byte(token))
 	result, err := store.Pool.Exec(ctx, `UPDATE escalations e SET token_hash=$2,expires_at=now()+interval '15 minutes'
 		FROM appeals a WHERE e.appeal_id=a.id AND a.id=$1 AND a.priority='urgent' AND a.status<>'closed'
@@ -53,7 +56,9 @@ func (store Store) RedeemEscalation(ctx context.Context, token string) (string, 
 	if len(token) != 64 {
 		return "", ErrInvalid
 	}
+	// В БД используется хеш секретного токена.
 	hash := sha256.Sum256([]byte(token))
+	// Использование токена и получение контакта выполняются атомарно.
 	tx, err := store.Pool.Begin(ctx)
 	if err != nil {
 		return "", err

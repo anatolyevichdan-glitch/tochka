@@ -1,3 +1,4 @@
+// Запись сообщения заявителя в PostgreSQL.
 package appeals
 
 import (
@@ -20,6 +21,7 @@ func (store Store) SendMessage(ctx context.Context, number string, input Message
 	if err != nil {
 		return Message{}, err
 	}
+	// Начинаем транзакцию для изменения счётчика и записи сообщения.
 	tx, err := store.Pool.Begin(ctx)
 	if err != nil {
 		return Message{}, err
@@ -27,6 +29,7 @@ func (store Store) SendMessage(ctx context.Context, number string, input Message
 	defer tx.Rollback(ctx)
 	message := Message{ID: id, Text: input.Text, Author: "user", Kind: "message"}
 	var appealID, status string
+	// Атомарно увеличиваем счётчик сообщений обращения.
 	err = tx.QueryRow(ctx, `UPDATE appeals SET last_message_sequence = last_message_sequence + 1
 		WHERE tracking_hash = $1 RETURNING id, status, last_message_sequence`, hash[:]).Scan(
 		&appealID, &status, &message.Sequence)
@@ -36,9 +39,11 @@ func (store Store) SendMessage(ctx context.Context, number string, input Message
 	if err != nil {
 		return Message{}, err
 	}
+	// Запрещаем отправку в завершённое обращение.
 	if status == "closed" {
 		return Message{}, ErrClosed
 	}
+	// Сохраняем текст с полученным порядковым номером.
 	err = tx.QueryRow(ctx, `INSERT INTO messages (id, appeal_id, author, body, sequence, created_at)
 		VALUES ($1, $2, 'user', $3, $4, clock_timestamp()) RETURNING created_at`,
 		id, appealID, input.Text, message.Sequence).Scan(&message.CreatedAt)

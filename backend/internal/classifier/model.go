@@ -1,3 +1,4 @@
+// Учебный наивный байесовский классификатор на синтетических примерах.
 package classifier
 
 import (
@@ -7,6 +8,7 @@ import (
 )
 
 // These synthetic examples form a coursework baseline, not a clinical model.
+// Слова распределены по заранее заданным категориям.
 var examples = map[string]string{
 	"anxiety":  "тревога тревожно страх паника стресс беспокойство бессонница переживаю волнуюсь",
 	"conflict": "конфликт ссора поссорились спор ругаемся одногруппники коллеги обида",
@@ -25,6 +27,7 @@ func Category(text string) string {
 	if len(words) == 0 {
 		return "other"
 	}
+	// Подготавливаем частоты слов, словарь и размеры примеров.
 	counts := map[string]map[string]int{}
 	vocab := map[string]bool{}
 	totals := map[string]int{}
@@ -47,6 +50,7 @@ func Category(text string) string {
 				continue
 			}
 			matched = true
+			// Суммируем логарифмы вероятностей слов со сглаживанием.
 			value += math.Log(float64(counts[category][word]+1) / float64(totals[category]+len(vocab)))
 		}
 		if value > score {
@@ -60,6 +64,7 @@ func Category(text string) string {
 	return best
 }
 
+// Отдельная проверка кризисных фраз, не зависящая от оценки категории.
 func Crisis(text string) bool {
 	text = strings.ToLower(text)
 	for _, phrase := range []string{"суицид", "самоубий", "убить себя", "покончить с собой", "меня убьют", "угроза жизни", "избивают"} {

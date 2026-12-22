@@ -1,3 +1,4 @@
+// Приём вложений через multipart-запрос и проверка файла.
 package httpapi
 
 import (
@@ -19,6 +20,7 @@ func registerAttachmentUpload(mux *http.ServeMux, store appeals.Store) {
 			fail(w, 404, "Обращение недоступно")
 			return
 		}
+		// Ограничиваем размер тела HTTP-запроса.
 		r.Body = http.MaxBytesReader(w, r.Body, 11*1024*1024)
 		if err = r.ParseMultipartForm(1024 * 1024); err != nil {
 			fail(w, 413, "Файл слишком большой или запрос некорректен")
@@ -36,6 +38,7 @@ func registerAttachmentUpload(mux *http.ServeMux, store appeals.Store) {
 			fail(w, 400, "Размер файла должен быть от 1 байта до 10 МБ")
 			return
 		}
+		// Определяем тип по содержимому, а не только по расширению.
 		media := http.DetectContentType(data)
 		allowed := strings.HasPrefix(media, "image/") || strings.HasPrefix(media, "audio/") || media == "video/webm" || media == "application/pdf"
 		if !allowed {
@@ -47,6 +50,7 @@ func registerAttachmentUpload(mux *http.ServeMux, store appeals.Store) {
 			fail(w, 400, "Некорректное имя файла")
 			return
 		}
+		// Передаём проверенный файл для записи в базу.
 		attachment, err := store.Upload(r.Context(), appeal.ID, name, media, data)
 		switch {
 		case errors.Is(err, appeals.ErrClosed):

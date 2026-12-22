@@ -1,3 +1,4 @@
+// Передача новых сообщений через WebSocket.
 package httpapi
 
 import (
@@ -17,6 +18,7 @@ type websocketInput struct {
 
 func streamChat(lifetime context.Context, connection *websocket.Conn, r *http.Request, store appeals.Store, input websocketInput) {
 	var err error
+	// Раз в секунду проверяем появление новых сообщений.
 	ticker := time.NewTicker(time.Second)
 	defer ticker.Stop()
 	for {
@@ -28,6 +30,7 @@ func streamChat(lifetime context.Context, connection *websocket.Conn, r *http.Re
 				cancel()
 				return
 			}
+			// Повторно проверяем сессию сотрудника при чтении истории.
 			e, authErr := (auth.Store{Pool: store.Pool}).Authenticate(ctx, cookie.Value)
 			if authErr != nil || !expertRole(e.Role) {
 				cancel()
@@ -43,12 +46,14 @@ func streamChat(lifetime context.Context, connection *websocket.Conn, r *http.Re
 			return
 		}
 		if len(page.Messages) > 0 {
+			// Отправляем новые сообщения клиенту в JSON.
 			err = wsjson.Write(ctx, connection, page)
 		}
 		cancel()
 		if err != nil {
 			return
 		}
+		// Обновляем курсор после полученной страницы.
 		input.After = page.NextCursor
 		if page.HasMore {
 			continue

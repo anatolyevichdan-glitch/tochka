@@ -1,3 +1,4 @@
+// Хранение вложений в PostgreSQL.
 package appeals
 
 import (
@@ -19,12 +20,14 @@ func (store Store) Upload(ctx context.Context, appealID, name, media string, dat
 	if len(data) < 1 || len(data) > 10485760 {
 		return Attachment{}, ErrInvalid
 	}
+	// Метаданные и содержимое должны сохраняться вместе.
 	tx, err := store.Pool.Begin(ctx)
 	if err != nil {
 		return Attachment{}, err
 	}
 	defer tx.Rollback(ctx)
 	var status string
+	// Блокируем обращение на время проверки и загрузки.
 	err = tx.QueryRow(ctx, `SELECT status FROM appeals WHERE id=$1 FOR UPDATE`, appealID).Scan(&status)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return Attachment{}, ErrNotFound
@@ -39,6 +42,7 @@ func (store Store) Upload(ctx context.Context, appealID, name, media string, dat
 	if err = tx.QueryRow(ctx, `SELECT count(*) FROM attachments WHERE appeal_id=$1`, appealID).Scan(&count); err != nil {
 		return Attachment{}, err
 	}
+	// Ограничиваем число файлов на одно обращение.
 	if count >= 5 {
 		return Attachment{}, ErrInvalid
 	}
@@ -46,10 +50,12 @@ func (store Store) Upload(ctx context.Context, appealID, name, media string, dat
 	if err != nil {
 		return Attachment{}, err
 	}
+	// Сохраняем имя, тип, размер и связь с обращением.
 	_, err = tx.Exec(ctx, `INSERT INTO attachments(id,appeal_id,original_name,media_type,size_bytes,storage_key) VALUES($1,$2,$3,$4,$5,$6)`, id, appealID, name, media, len(data), id)
 	if err != nil {
 		return Attachment{}, err
 	}
+	// Записываем двоичное содержимое в BYTEA.
 	_, err = tx.Exec(ctx, `INSERT INTO attachment_content(attachment_id,content) VALUES($1,$2)`, id, data)
 	if err != nil {
 		return Attachment{}, err

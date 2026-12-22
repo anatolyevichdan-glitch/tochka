@@ -1,3 +1,4 @@
+// HTTP API переписки заявителя: чтение истории и отправка сообщения.
 package httpapi
 
 import (
@@ -13,6 +14,7 @@ import (
 
 func registerMessages(mux *http.ServeMux, store appeals.Store) {
 	handler := func(w http.ResponseWriter, r *http.Request) {
+		// Извлекаем трек-номер из заголовка Authorization.
 		authorization := strings.Fields(r.Header.Get("Authorization"))
 		if len(authorization) != 2 || !strings.EqualFold(authorization[0], "Bearer") {
 			w.Header().Set("WWW-Authenticate", "Bearer")
@@ -39,8 +41,10 @@ func registerMessages(mux *http.ServeMux, store appeals.Store) {
 		var err error
 		status := http.StatusOK
 		if r.Method == http.MethodGet {
+			// Получаем историю после переданного курсора.
 			result, err = store.Messages(ctx, authorization[1], after)
 		} else {
+			// Передаём сообщение в слой работы с БД.
 			result, err = store.SendMessage(ctx, authorization[1], input)
 			status = http.StatusCreated
 		}

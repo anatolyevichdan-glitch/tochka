@@ -1,3 +1,4 @@
+// Чтение переписки порциями по курсору sequence.
 package appeals
 
 import "context"
@@ -16,6 +17,7 @@ func (store Store) Messages(ctx context.Context, number string, after int64) (Me
 	if err != nil {
 		return MessagePage{}, err
 	}
+	// Получаем до 101 записи: дополнительная запись показывает, есть ли следующая страница.
 	rows, err := store.Pool.Query(ctx, `SELECT id, body, author, kind, created_at, sequence
 		FROM messages WHERE appeal_id = $1 AND sequence > $2 ORDER BY sequence LIMIT 101`, appeal.ID, after)
 	if err != nil {
