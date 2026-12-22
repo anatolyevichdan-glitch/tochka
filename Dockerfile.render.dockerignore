@@ -1,0 +1,8 @@
+.git
+node_modules
+dist
+**/node_modules
+**/.env*
+**/*.local
+**/*.exe
+**/*_test.go

@@ -53,9 +53,13 @@ func main() {
 	if address == "" {
 		address = "127.0.0.1:8080"
 	}
+	handler := routes(pool)
+	if root := os.Getenv("OTK_WEB_ROOT"); root != "" {
+		handler = webRoutes(handler, root)
+	}
 	// Настраиваем адрес, обработчики и тайм-ауты сервера.
 	server := &http.Server{
-		Addr: address, Handler: routes(pool),
+		Addr: address, Handler: handler,
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       15 * time.Second,
 		WriteTimeout:      15 * time.Second,

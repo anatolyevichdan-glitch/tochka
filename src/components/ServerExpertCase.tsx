@@ -31,7 +31,7 @@ export function ServerExpertCase({appeal,onClose,canManage}:{appeal:StaffAppeal;
     catch{if(!signal?.aborted)setError('Переписка недоступна.')}
     finally{reading.current=false}
   }
-  useEffect(()=>{const c=new AbortController();void load(c.signal);const stop=subscribeChat(path+'/ws','',next=>setPage(current=>({...next,messages:mergeMessages(current.messages,next.messages)})));const timer=window.setInterval(()=>{void load(c.signal)},5000);return()=>{window.clearInterval(timer);stop();c.abort()}},[appeal.id])
+  useEffect(()=>{const c=new AbortController();void load(c.signal);const stop=subscribeChat('/api/staff'+path+'/ws','',next=>setPage(current=>({...next,messages:mergeMessages(current.messages,next.messages)})));const timer=window.setInterval(()=>{void load(c.signal)},5000);return()=>{window.clearInterval(timer);stop();c.abort()}},[appeal.id])
   async function send(event:React.FormEvent){
     event.preventDefault();if(posting.current||busy||!text.trim())return;posting.current=true
     setBusy(true)

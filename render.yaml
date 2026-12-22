@@ -1,0 +1,27 @@
+# Публичный HTTPS-адрес, сервер Go, React и отдельная PostgreSQL.
+services:
+  - type: web
+    name: otklik-web
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./Dockerfile.render
+    healthCheckPath: /api/livez
+    envVars:
+      - key: OTK_DATABASE_URL
+        fromDatabase:
+          name: otklik-postgres
+          property: connectionString
+      - key: OTK_RENDER_SECRET
+        generateValue: true
+      - key: OTK_BOOTSTRAP_PASSWORD
+        generateValue: true
+
+databases:
+  - name: otklik-postgres
+    plan: free
+    region: frankfurt
+    postgresMajorVersion: "16"
+    databaseName: otklik
+    user: otklik
+    ipAllowList: []
