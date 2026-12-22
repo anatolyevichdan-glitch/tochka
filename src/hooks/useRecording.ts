@@ -57,7 +57,7 @@ export function useRecording(onRecord: (file: File) => void) {
         setState('idle')
         if (!chunks.length) return
         const extension = recorder.mimeType.includes('mp4') ? 'm4a' : recorder.mimeType.includes('ogg') ? 'ogg' : 'webm'
-        callback.current(new File(chunks, 'Учебная запись.' + extension, { type: recorder.mimeType }))
+        callback.current(new File(chunks, 'Голосовая запись.' + extension, { type: recorder.mimeType }))
       }
       recorder.start()
       setState('recording')
