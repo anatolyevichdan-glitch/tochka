@@ -1,3 +1,4 @@
+// Серверный кабинет сотрудников с проверкой сессии и разделением интерфейса по ролям.
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { staffRequest, type StaffEmployee } from '../api/staff'
@@ -10,16 +11,19 @@ import { serverRoles } from '../data/server-labels'
 import '../components/forms.css'
 
 export function ServerStaffPage(){
+  // Состояние авторизованного сотрудника.
   const [employee,setEmployee]=useState<StaffEmployee|null>(null)
   const [loading,setLoading]=useState(true)
   const [error,setError]=useState('')
   const [selected,setSelected]=useState<StaffAppeal|null>(null)
   useEffect(()=>{
     const controller=new AbortController()
+    // Проверяем существующую серверную сессию при открытии страницы.
     staffRequest<StaffEmployee>('/me','GET',undefined,controller.signal).then(setEmployee).catch(()=>{}).finally(()=>{if(!controller.signal.aborted)setLoading(false)})
     return()=>controller.abort()
   },[])
   useEffect(()=>{const expired=()=>{setEmployee(null);setSelected(null);setError('Сессия истекла. Войдите снова.')};window.addEventListener('otklik:session-expired',expired);return()=>window.removeEventListener('otklik:session-expired',expired)},[])
+  // Завершаем сессию на сервере и сбрасываем состояние интерфейса.
   async function logout(){
     try{await staffRequest('/logout','POST');setEmployee(null);setSelected(null);setError('')}
     catch{setError('Не удалось завершить сессию. Повторите выход.')}

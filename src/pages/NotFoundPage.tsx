@@ -1,3 +1,4 @@
+// Страница ошибки для адресов, которых нет в маршрутизации.
 import { ArrowLeft, Search } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { PageHeading } from '../components/Common'

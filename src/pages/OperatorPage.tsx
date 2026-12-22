@@ -1,3 +1,4 @@
+// Учебный кабинет оператора: очередь и распределение демонстрационных обращений.
 import { useState } from 'react'
 import { AlertTriangle, CircleCheck, Search, Sparkles } from 'lucide-react'
 import { DemoNotice } from '../components/Common'

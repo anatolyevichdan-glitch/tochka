@@ -1,3 +1,4 @@
+// Проверка серверного обращения по секретному трек-номеру через API.
 import { useEffect, useRef, useState } from 'react'
 import { normalizeTracking, handoffTracking } from '../api/tracking'
 import { Link } from 'react-router-dom'

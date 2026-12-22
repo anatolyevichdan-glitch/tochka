@@ -1,3 +1,4 @@
+// Информационная страница о назначении учебного проекта и его ограничениях.
 import { ArrowUpRight, LockKeyhole, MessageCircle, Route, Users } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { DemoNotice, PageHeading } from '../components/Common'

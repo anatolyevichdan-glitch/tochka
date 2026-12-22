@@ -1,3 +1,4 @@
+// Страница работы с одноразовым токеном экстренной эскалации.
 import { useState } from 'react'
 import { PageHeading } from '../components/Common'
 import '../components/forms.css'

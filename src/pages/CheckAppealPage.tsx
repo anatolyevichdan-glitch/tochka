@@ -1,3 +1,4 @@
+// Проверка статуса локального демонстрационного обращения.
 import { ArrowRight, CircleCheck, ClipboardList, Hash, MessageCircle } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'

@@ -1,3 +1,4 @@
+// Учебный вход с выбором сотрудника. Настоящая авторизация находится в серверном кабинете.
 import { useState } from 'react'
 import { ArrowRight, BriefcaseBusiness } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'

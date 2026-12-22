@@ -1,3 +1,4 @@
+// Описание шагов работы с обращением от создания до ответа специалиста.
 import { ArrowUpRight, ClipboardList, Hash, MessageCircle, Users } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { PageHeading, useTone } from '../components/Common'

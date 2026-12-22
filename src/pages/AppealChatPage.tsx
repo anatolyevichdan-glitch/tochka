@@ -1,3 +1,4 @@
+// Демонстрационная переписка, использующая учебные данные браузера.
 import { useEffect } from 'react'
 import { ArrowLeft } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'

@@ -1,3 +1,4 @@
+// Главная страница проекта: переход к созданию серверного обращения, описание работы сервиса.
 import { ArrowDown, ArrowUpRight, CloudRain, Fingerprint, Hash, HeartHandshake, Home, LifeBuoy, MessageCircle, Scale, Shield, Users } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Emergency, useTone } from '../components/Common'

@@ -1,3 +1,4 @@
+// Справочные материалы и контакты экстренной помощи.
 import { ArrowUpRight, ChevronDown, PhoneCall } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Emergency, PageHeading, useTone } from '../components/Common'

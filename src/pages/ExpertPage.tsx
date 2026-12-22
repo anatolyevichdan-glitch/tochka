@@ -1,3 +1,4 @@
+// Учебный кабинет специалиста для работы с демонстрационными обращениями.
 import { useState } from 'react'
 import { ArrowRightLeft, CheckCircle2, UserPlus } from 'lucide-react'
 import { Chat } from '../components/Chat'

@@ -1,3 +1,4 @@
+// Учебная форма создания обращения в локальном режиме. Не записывает данные в PostgreSQL.
 import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, ArrowUpRight, Check, Copy } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router-dom'
@@ -43,11 +44,13 @@ export function NewAppealPage() {
     setError(result.error)
   }
 
+  // Обработка перехода между этапами учебной формы.
   function next() {
     if (!category) return setError('Выберите тему обращения.')
     if (step === 1 && description.trim().length < 10) return setError('Добавьте хотя бы 10 символов.')
     if (step === 3) {
       if (!consent) return setError('Подтвердите, что используете вымышленные данные.')
+      // Сохраняем учебное обращение в локальном хранилище.
       setId(demo.create({
         category, description: description.trim(), priority: urgent ? 'Срочно' : 'Обычное',
         preferredExpertId: preferPrevious ? previousExpert?.id : undefined,

@@ -1,3 +1,4 @@
+// Учебный административный кабинет: локальные сотрудники и демонстрационная статистика.
 import { useState } from 'react'
 import { Download, PencilLine, Plus, RotateCcw } from 'lucide-react'
 import { DemoNotice } from '../components/Common'

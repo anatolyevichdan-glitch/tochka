@@ -1,3 +1,4 @@
+// Серверная страница переписки: ввод трек-номера и открытие доступного чата.
 import { useEffect, useState } from 'react'
 import { normalizeTracking, takeTracking } from '../api/tracking'
 import { Link } from 'react-router-dom'

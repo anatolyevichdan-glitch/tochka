@@ -1,3 +1,4 @@
+// Форма создания обращения в PostgreSQL через серверный API.
 import { useRef, useState } from 'react'
 import { handoffTracking } from '../api/tracking'
 import { Link } from 'react-router-dom'
@@ -8,6 +9,7 @@ import '../components/forms.css'
 
 export function ServerNewAppealPage() {
   const say=useTone()
+  // Состояние выбранной категории и других полей формы.
   const [category, setCategory] = useState<ServerCategory>('anxiety')
   const [description, setDescription] = useState('')
   const [previous,setPrevious]=useState('')
@@ -18,6 +20,7 @@ export function ServerNewAppealPage() {
   const [copied, setCopied] = useState('')
   const pending = useRef(false)
 
+  // Проверяем описание и согласие, блокируем повторную отправку.
   async function submit() {
     if (pending.current) return
     if (!consent || [...description.trim()].length < 10) {
@@ -27,11 +30,13 @@ export function ServerNewAppealPage() {
     pending.current = true
     setBusy(true)
     setError('')
+    // Отправляем данные в Go API, получаем созданное обращение и номер.
     try { setCreated(await createAppeal(category, description,undefined,previous)) }
     catch { setError('Не удалось подтвердить создание обращения. Оно могло сохраниться на сервере. Автоматическая повторная отправка не выполняется.') }
     finally { pending.current = false; setBusy(false) }
   }
 
+  // Копируем секретный номер в буфер обмена.
   async function copy() {
     if (!created) return
     try { await navigator.clipboard.writeText(created.trackingNumber); setCopied('Номер скопирован.') }
