@@ -44,3 +44,27 @@ jobs:
           cache-dependency-path: backend/go.sum
       - run: go test -race -count=1 ./...
       - run: go vet ./...
+  deploy-vps:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [frontend, backend]
+    runs-on: ubuntu-latest
+    concurrency:
+      group: otklik-vps
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - name: Проверка доступа и обновление VPS
+        env:
+          SSH_KEY: ${{ secrets.OTK_VPS_SSH_KEY }}
+          SSH_HOST_KEYS: ${{ secrets.OTK_VPS_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          if [ -z "$SSH_KEY" ] || [ -z "$SSH_HOST_KEYS" ]; then
+            echo "::error::Отсутствуют OTK_VPS_SSH_KEY или OTK_VPS_KNOWN_HOSTS. VPS не обновлён."
+            exit 1
+          fi
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/otklik_deploy
+          printf '%s\n' "$SSH_HOST_KEYS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/otklik_deploy ~/.ssh/known_hosts
+          ssh -i ~/.ssh/otklik_deploy -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=15 root@157.228.74.13 bash -s -- "$GITHUB_SHA" < deploy/update-vps.sh
